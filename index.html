@@ -1,0 +1,3117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 Harvest Quest: Christine Jean's Labyrinth 🌿</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700&family=Press+Start+2P&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a0a2e;
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    user-select: none;
+  }
+
+  /* ===== TITLE SCREEN (Multi-step) ===== */
+  #title-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0a0520 0%, #1a0a2e 30%, #2d1b69 60%, #44318d 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #title-screen .stars {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  #title-screen .star {
+    position: absolute;
+    background: #fff;
+    border-radius: 50%;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle { 0%{opacity:.2;} 100%{opacity:1;} }
+
+  /* Slide panels */
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    transform: translateX(60px);
+    padding: 20px;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+  .slide.exit-left {
+    opacity: 0;
+    transform: translateX(-60px);
+  }
+
+  .slide-content {
+    text-align: center;
+    max-width: 650px;
+    width: 100%;
+    padding: 15px 10px;
+  }
+
+  /* ===== SLIDE 0: TITLE + START ===== */
+  .game-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.4em;
+    color: #fff;
+    text-shadow: 0 0 20px rgba(155,89,182,0.8), 0 0 40px rgba(155,89,182,0.4);
+    margin-bottom: 5px;
+    animation: titlePulse 3s ease-in-out infinite;
+    line-height: 1.2;
+  }
+  .game-subtitle {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95em;
+    color: #c9a0ff;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+  }
+  @keyframes titlePulse { 0%,100%{transform:scale(1);} 50%{transform:scale(1.02);} }
+
+  .produce-parade {
+    font-size: 1.8em;
+    margin: 12px 0;
+    animation: paradeFloat 4s ease-in-out infinite;
+  }
+  @keyframes paradeFloat { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-6px);} }
+
+  .slide-tagline {
+    color: #b89adb;
+    font-size: 0.9em;
+    margin: 10px 0 20px;
+    line-height: 1.6;
+  }
+
+  /* ===== SLIDE 1: DEVELOPER ===== */
+  .dev-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #9b59b6, #3498db);
+    margin: 0 auto 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3em;
+    border: 3px solid #c9a0ff;
+    box-shadow: 0 0 30px rgba(155,89,182,0.4);
+    animation: avatarGlow 2s ease-in-out infinite alternate;
+  }
+  @keyframes avatarGlow {
+    from { box-shadow: 0 0 20px rgba(155,89,182,0.3); }
+    to { box-shadow: 0 0 40px rgba(155,89,182,0.7); }
+  }
+
+  .dev-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.8em;
+    color: #fff;
+    text-shadow: 0 0 15px rgba(200,160,255,0.5);
+    margin-bottom: 12px;
+  }
+
+  .dev-card {
+    background: rgba(45,27,105,0.7);
+    border: 2px solid #9b59b6;
+    border-radius: 16px;
+    padding: 16px 24px;
+    margin: 10px auto;
+    max-width: 400px;
+  }
+
+  .dev-card .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(155,89,182,0.2);
+    font-size: 0.9em;
+  }
+  .dev-card .info-row:last-child { border-bottom: none; }
+  .dev-card .info-label {
+    color: #c9a0ff;
+    font-weight: 700;
+  }
+  .dev-card .info-value {
+    color: #fff;
+    font-weight: 700;
+  }
+
+  /* ===== SLIDE 2: OBJECTIVES ===== */
+  .obj-box {
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin: 8px auto;
+    max-width: 560px;
+    text-align: left;
+  }
+  .obj-box h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1em;
+    margin-bottom: 8px;
+  }
+  .box-tl {
+    background: rgba(46,204,113,0.1);
+    border: 2px solid #27ae60;
+  }
+  .box-tl h3 { color: #6ddb99; }
+  .box-en {
+    background: rgba(52,152,219,0.1);
+    border: 2px solid #3498db;
+  }
+  .box-en h3 { color: #7ec8e3; }
+  .obj-list {
+    list-style: none;
+    padding: 0;
+  }
+  .obj-list li {
+    color: #e8d5ff;
+    font-size: 0.85em;
+    padding: 3px 0;
+    line-height: 1.5;
+  }
+  .obj-list li::before { content: '✦ '; color: #f1c40f; }
+  .box-en .obj-list li::before { color: #3498db; }
+
+  /* ===== SLIDE 3: HOW TO PLAY ===== */
+  .tutorial-box {
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin: 6px auto;
+    max-width: 560px;
+    text-align: left;
+  }
+  .tutorial-box h3 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95em;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .box-guide-tl {
+    background: rgba(241,196,15,0.08);
+    border: 2px solid #f39c12;
+  }
+  .box-guide-tl h3 { color: #f7dc6f; }
+  .box-guide-en {
+    background: rgba(155,89,182,0.1);
+    border: 2px solid #8e44ad;
+  }
+  .box-guide-en h3 { color: #c39bd3; }
+  .box-guide-tl .obj-list li::before { color: #f39c12; }
+  .box-guide-en .obj-list li::before { color: #8e44ad; }
+
+  .controls-display {
+    text-align: center;
+    margin-top: 10px;
+  }
+  .controls-grid {
+    display: inline-grid;
+    grid-template-columns: auto 1fr;
+    gap: 4px 12px;
+    text-align: left;
+  }
+  .key-badge {
+    background: rgba(155,89,182,0.3);
+    border: 1px solid #9b59b6;
+    border-radius: 5px;
+    padding: 2px 10px;
+    color: #e8d5ff;
+    font-size: 0.78em;
+    font-weight: 700;
+    text-align: center;
+  }
+  .action-text {
+    color: #b89adb;
+    font-size: 0.8em;
+  }
+
+  .rarity-guide {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+  }
+  .rarity-tag {
+    font-size: 0.7em;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-weight: 700;
+    color: #fff;
+  }
+  .rarity-tag.common { background: #2ecc71; }
+  .rarity-tag.uncommon { background: #3498db; }
+  .rarity-tag.rare { background: #9b59b6; }
+  .rarity-tag.legendary { background: linear-gradient(135deg, #f39c12, #e74c3c); }
+
+  .enemy-preview {
+    background: rgba(231,76,60,0.1);
+    border: 2px solid #e74c3c;
+    border-radius: 14px;
+    padding: 10px 14px;
+    margin: 8px auto;
+    max-width: 500px;
+  }
+  .enemy-preview h4 {
+    font-family: 'Fredoka One', cursive;
+    color: #f1948a;
+    text-align: center;
+    font-size: 0.85em;
+    margin-bottom: 6px;
+  }
+  .enemy-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+  }
+  .enemy-cell {
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    padding: 4px 2px;
+    text-align: center;
+    font-size: 0.65em;
+    color: #e8d5ff;
+    border: 1px solid rgba(231,76,60,0.3);
+  }
+  .enemy-cell .floor-label {
+    color: #f7dc6f;
+    font-weight: 700;
+    font-size: 1em;
+    display: block;
+    margin-bottom: 2px;
+  }
+  .enemy-cell .enemy-emojis {
+    font-size: 1.6em;
+    display: block;
+    margin-bottom: 2px;
+  }
+
+  /* ===== BUTTONS ===== */
+  .btn-primary {
+    background: linear-gradient(135deg, #27ae60, #2ecc71);
+    color: #fff;
+    border: none;
+    padding: 14px 45px;
+    border-radius: 30px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.2em;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(46,204,113,0.4);
+    animation: btnBounce 2s ease-in-out infinite;
+  }
+  .btn-primary:hover { transform: scale(1.08); box-shadow: 0 6px 30px rgba(46,204,113,0.6); }
+  @keyframes btnBounce { 0%,100%{transform:translateY(0);} 50%{transform:translateY(-4px);} }
+
+  .btn-next {
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    color: #fff;
+    border: none;
+    padding: 10px 35px;
+    border-radius: 25px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1em;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(155,89,182,0.3);
+  }
+  .btn-next:hover { transform: scale(1.05); box-shadow: 0 6px 20px rgba(155,89,182,0.5); }
+
+  .btn-back {
+    background: transparent;
+    color: #c9a0ff;
+    border: 2px solid #6c4ab6;
+    padding: 8px 25px;
+    border-radius: 25px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.85em;
+    cursor: pointer;
+    margin-top: 10px;
+    margin-right: 10px;
+    transition: all 0.2s;
+  }
+  .btn-back:hover { background: rgba(108,74,182,0.2); transform: scale(1.05); }
+
+  .btn-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Step indicator */
+  .step-dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 15px;
+  }
+  .step-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(155,89,182,0.3);
+    border: 1px solid #6c4ab6;
+    transition: all 0.3s;
+  }
+  .step-dot.active {
+    background: #9b59b6;
+    border-color: #c9a0ff;
+    box-shadow: 0 0 8px rgba(155,89,182,0.6);
+    transform: scale(1.2);
+  }
+  .step-dot.done {
+    background: #27ae60;
+    border-color: #6ddb99;
+  }
+
+  /* ===== NAME INPUT SCREEN ===== */
+  #name-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0a0520, #2d1b69, #44318d);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 101;
+    overflow-y: auto;
+  }
+  .name-content {
+    text-align: center;
+    max-width: 500px;
+    padding: 30px 20px;
+    animation: fadeIn 0.5s ease;
+  }
+  #player-name-input, #player2-name-input {
+    background: rgba(255,255,255,0.1);
+    border: 2px solid #9b59b6;
+    border-radius: 20px;
+    padding: 12px 22px;
+    font-size: 1.1em;
+    color: #fff;
+    text-align: center;
+    font-family: 'Fredoka One', cursive;
+    width: 100%;
+    max-width: 350px;
+    outline: none;
+    transition: all 0.3s;
+  }
+  #player-name-input:focus {
+    border-color: #ffd700;
+    box-shadow: 0 0 15px rgba(255,215,0,0.5);
+    background: rgba(255,255,255,0.15);
+  }
+  #player2-name-input:focus {
+    border-color: #ff80df;
+    box-shadow: 0 0 15px rgba(255,128,223,0.5);
+    background: rgba(255,255,255,0.15);
+  }
+  #player-name-input::placeholder {
+    color: rgba(255,255,255,0.4);
+  }
+
+  /* ===== LEVEL TRANSITION ===== */
+  #level-transition {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #level-transition.active { display: flex; }
+  #level-transition canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .transition-text {
+    position: relative;
+    z-index: 2;
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.8em;
+    color: #fff;
+    text-shadow: 0 0 30px currentColor, 0 0 60px currentColor;
+    animation: transTextIn 1s ease-out;
+    text-align: center;
+    padding: 0 20px;
+  }
+  .transition-sub {
+    position: relative;
+    z-index: 2;
+    font-family: 'Nunito', sans-serif;
+    font-size: 1.1em;
+    color: rgba(255,255,255,0.9);
+    margin-top: 10px;
+    animation: transTextIn 1.2s ease-out;
+    text-align: center;
+    padding: 0 20px;
+  }
+  @keyframes transTextIn {
+    0%{opacity:0;transform:scale(0.5);}
+    60%{opacity:1;transform:scale(1.1);}
+    100%{opacity:1;transform:scale(1);}
+  }
+
+  /* ===== WIN SCREEN ===== */
+  #win-screen {
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(135deg, #0a0520, #2d1b69);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    text-align: center;
+    padding: 20px;
+  }
+  #win-screen.active { display: flex; }
+  .win-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 2.6em;
+    color: #f1c40f;
+    text-shadow: 0 0 30px rgba(241,196,15,0.6);
+    animation: winPulse 1.5s ease-in-out infinite;
+  }
+  @keyframes winPulse {
+    0%,100%{transform:scale(1);text-shadow:0 0 30px rgba(241,196,15,0.6);}
+    50%{transform:scale(1.05);text-shadow:0 0 50px rgba(241,196,15,0.9);}
+  }
+  .win-name {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.7em;
+    color: #e8d5ff;
+    margin: 10px 0;
+    text-shadow: 0 0 20px rgba(200,160,255,0.5);
+  }
+  .win-msg { color: #b89adb; font-size: 0.9em; line-height: 1.7; max-width: 460px; margin: 8px auto; }
+  .win-stats {
+    background: rgba(45,27,105,0.8);
+    border: 2px solid #9b59b6;
+    border-radius: 16px;
+    padding: 14px 26px;
+    margin: 10px;
+    color: #d4b8ff;
+    font-size: 0.9em;
+    line-height: 2;
+  }
+  .win-trophy { font-size: 3.2em; animation: trophySpin 3s ease-in-out infinite; }
+  @keyframes trophySpin { 0%,100%{transform:rotateY(0) scale(1);} 50%{transform:rotateY(180deg) scale(1.1);} }
+  #play-again-btn {
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    color: #fff;
+    border: none;
+    padding: 12px 36px;
+    border-radius: 25px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.05em;
+    cursor: pointer;
+    margin-top: 12px;
+    transition: all 0.2s;
+  }
+  #play-again-btn:hover { transform: scale(1.05); box-shadow: 0 4px 20px rgba(155,89,182,0.5); }
+  .confetti-piece {
+    position: fixed;
+    z-index: 101;
+    animation: confettiFall linear forwards;
+    pointer-events: none;
+  }
+  @keyframes confettiFall {
+    0%{transform:translateY(-20px) rotate(0);opacity:1;}
+    100%{transform:translateY(110vh) rotate(720deg);opacity:0;}
+  }
+
+  /* ===== GAME UI ===== */
+  #game-ui { display: none; width: 100%; height: 100vh; flex-direction: column; }
+  #game-header {
+    width: 100%;
+    background: linear-gradient(135deg, #2d1b69, #44318d);
+    padding: 8px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 3px solid #6c4ab6;
+    z-index: 10;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #game-header h1 {
+    font-family: 'Fredoka One', cursive;
+    color: #fff;
+    font-size: 1em;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+  }
+  .stat-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.82em;
+    background: rgba(0,0,0,0.25);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+  .stat .icon { font-size: 1em; }
+  #game-container { flex: 1; display: flex; justify-content: center; align-items: center; width: 100%; position: relative; overflow: hidden; }
+  canvas { display: block; }
+  #sidebar {
+    position: absolute;
+    right: 6px;
+    top: 6px;
+    background: rgba(45,27,105,0.92);
+    border: 2px solid #6c4ab6;
+    border-radius: 14px;
+    padding: 8px;
+    color: #fff;
+    width: 165px;
+    max-height: calc(100% - 12px);
+    overflow-y: auto;
+    z-index: 5;
+  }
+  #sidebar h3 { font-family:'Fredoka One',cursive; text-align:center; margin-bottom:6px; font-size:0.85em; color:#c9a0ff; }
+  .collection-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 3px; }
+  .collection-slot {
+    width: 34px;
+    height: 34px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15em;
+    position: relative;
+    border: 2px solid rgba(108,74,182,0.4);
+    transition: all 0.2s;
+  }
+  .collection-slot.found { border-color:#9b59b6; background:rgba(155,89,182,0.2); animation:slotPop .3s ease; }
+  .collection-slot .count {
+    position:absolute; bottom:-2px; right:-2px;
+    background:#e74c3c; color:#fff;
+    font-size:0.5em; padding:1px 4px; border-radius:8px; font-weight:700;
+  }
+  @keyframes slotPop { 0%{transform:scale(.8);} 50%{transform:scale(1.15);} 100%{transform:scale(1);} }
+  #minimap {
+    position: absolute;
+    left: 6px;
+    top: 6px;
+    background: rgba(45,27,105,0.92);
+    border: 2px solid #6c4ab6;
+    border-radius: 10px;
+    padding: 6px;
+    z-index: 5;
+  }
+  #minimap canvas { border-radius: 5px; }
+  #message-overlay {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%);
+    background: rgba(45,27,105,0.96);
+    border: 3px solid #9b59b6;
+    border-radius: 20px;
+    padding: 20px 28px;
+    color: #fff;
+    text-align: center;
+    z-index: 20;
+    display: none;
+    animation: fadeIn 0.3s ease;
+    max-width: 420px;
+  }
+  #message-overlay h2 { font-family:'Fredoka One',cursive; font-size:1.3em; margin-bottom:6px; color:#c9a0ff; }
+  #message-overlay p { margin-bottom:8px; font-size:0.85em; line-height:1.5; white-space:pre-line; }
+  #message-overlay button {
+    background: linear-gradient(135deg, #9b59b6, #8e44ad);
+    color: #fff;
+    border: none;
+    padding: 9px 26px;
+    border-radius: 25px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95em;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  #message-overlay button:hover { transform:scale(1.05); box-shadow:0 4px 15px rgba(155,89,182,0.5); }
+  @keyframes fadeIn { from{opacity:0;transform:translate(-50%,-50%) scale(.9);} to{opacity:1;transform:translate(-50%,-50%) scale(1);} }
+
+  /* ===== DEVELOPER CHEAT MODAL (CP & DESKTOP) ===== */
+  #cheat-modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(26, 10, 46, 0.98);
+    border: 3px solid #ff007f;
+    border-radius: 20px;
+    padding: 18px 22px;
+    color: #fff;
+    z-index: 50;
+    display: none;
+    animation: fadeIn 0.3s ease;
+    width: 90vw;
+    max-width: 540px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 0 30px rgba(255, 0, 127, 0.6);
+  }
+  .cheat-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .cheat-modal-header h2 {
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.25em;
+    color: #ff80df;
+    margin: 0;
+  }
+  .close-cheat-btn {
+    background: rgba(231, 76, 60, 0.8);
+    border: 2px solid #c0392b;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1.1em;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .close-cheat-btn:hover {
+    background: #c0392b;
+    transform: scale(1.1);
+  }
+  .cheat-modal-subtitle {
+    font-size: 0.75em;
+    color: #c9a0ff;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  .cheat-input-container {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  #cheat-input {
+    flex: 1;
+    background: rgba(10, 5, 32, 0.9);
+    border: 2px solid #9b59b6;
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.95em;
+    text-transform: uppercase;
+    outline: none;
+  }
+  #cheat-input:focus {
+    border-color: #ff007f;
+    box-shadow: 0 0 8px rgba(255,0,127,0.5);
+  }
+  .cheat-input-container button {
+    background: linear-gradient(135deg, #ff007f, #9b59b6);
+    color: #fff;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 12px;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.9em;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform 0.15s;
+  }
+  .cheat-input-container button:hover {
+    transform: scale(1.05);
+  }
+  .cheat-buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .cheat-card-btn {
+    background: rgba(45, 27, 105, 0.85);
+    border: 2px solid #6c4ab6;
+    border-radius: 14px;
+    padding: 10px 8px;
+    color: #fff;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .cheat-card-btn:hover {
+    background: rgba(108, 74, 182, 0.5);
+    border-color: #ff80df;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 128, 223, 0.3);
+  }
+  .cheat-card-btn.reset-btn {
+    border-color: #e74c3c;
+  }
+  .cheat-card-btn.reset-btn:hover {
+    background: rgba(231, 76, 60, 0.3);
+    border-color: #ff4d4d;
+  }
+  .cheat-emoji {
+    font-size: 1.6em;
+    margin-bottom: 4px;
+  }
+  .cheat-title {
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.78em;
+    color: #ffd700;
+    margin-bottom: 3px;
+    line-height: 1.1;
+  }
+  .cheat-desc {
+    font-size: 0.62em;
+    color: #c9a0ff;
+    line-height: 1.25;
+  }
+
+  #controls-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(45,27,105,0.85);
+    border: 2px solid #6c4ab6;
+    border-radius: 12px;
+    padding: 4px 12px;
+    color: #c9a0ff;
+    font-size: 0.7em;
+    z-index: 5;
+    white-space: nowrap;
+  }
+  #level-indicator {
+    position: absolute;
+    bottom: 8px;
+    left: 6px;
+    background: rgba(45,27,105,0.9);
+    border: 2px solid #6c4ab6;
+    border-radius: 12px;
+    padding: 4px 10px;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.78em;
+    z-index: 5;
+  }
+  #protection-display {
+    position: absolute;
+    bottom: 8px;
+    left: 240px;
+    background: rgba(45,27,105,0.9);
+    border: 2px solid #00bcd4;
+    border-radius: 12px;
+    padding: 4px 10px;
+    color: #4dd0e1;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.78em;
+    z-index: 5;
+    display: none;
+  }
+  #protection-display.active {
+    display: block;
+    animation: shieldPulse 1s ease-in-out infinite;
+  }
+  @keyframes shieldPulse {
+    0%, 100% { 
+      box-shadow: 0 0 10px rgba(0,188,212,0.5);
+      transform: scale(1);
+    }
+    50% { 
+      box-shadow: 0 0 20px rgba(0,188,212,0.8);
+      transform: scale(1.05);
+    }
+  }
+  #help-btn {
+    position: absolute;
+    top: 8px;
+    right: 180px;
+    background: rgba(45,27,105,0.9);
+    border: 2px solid #27ae60;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    color: #6ddb99;
+    font-family: 'Fredoka One', cursive;
+    font-size: 1em;
+    cursor: pointer;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  #help-btn:hover { background: rgba(39,174,96,0.3); transform: scale(1.1); }
+  #enemy-alert {
+    position: absolute;
+    top: 45px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(231,76,60,0.9);
+    border: 2px solid #c0392b;
+    border-radius: 12px;
+    padding: 3px 14px;
+    color: #fff;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.75em;
+    z-index: 6;
+    display: none;
+    animation: alertPulse 0.5s ease-in-out infinite alternate;
+  }
+  @keyframes alertPulse { from{opacity:.7;} to{opacity:1;} }
+  #voice-indicator {
+    position: absolute;
+    top: 8px;
+    right: 220px;
+    background: rgba(45,27,105,0.9);
+    border: 2px solid #f1c40f;
+    border-radius: 18px;
+    padding: 4px 12px;
+    color: #f7dc6f;
+    font-family: 'Fredoka One', cursive;
+    font-size: 0.7em;
+    z-index: 6;
+    display: none;
+    align-items: center;
+    gap: 5px;
+  }
+  #voice-indicator.active { display: flex; }
+  .voice-icon { animation: voiceWave 0.5s ease-in-out infinite alternate; }
+  @keyframes voiceWave { from{transform:scale(1);} to{transform:scale(1.2);} }
+
+  /* Music Toggle Button */
+  #music-btn {
+    position: absolute;
+    top: 8px;
+    left: 140px;
+    background: rgba(45,27,105,0.9);
+    border: 2px solid #f39c12;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    color: #f7dc6f;
+    font-size: 1em;
+    cursor: pointer;
+    z-index: 6;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+  #music-btn:hover { background: rgba(243,156,18,0.2); transform: scale(1.1); }
+  #music-btn.muted { border-color: #666; color: #666; }
+  #music-label {
+    position: absolute;
+    top: 44px;
+    left: 130px;
+    background: rgba(45,27,105,0.85);
+    border: 1px solid #f39c12;
+    border-radius: 8px;
+    padding: 2px 8px;
+    color: #f7dc6f;
+    font-size: 0.6em;
+    font-family: 'Fredoka One', cursive;
+    z-index: 6;
+    white-space: nowrap;
+    transition: all 0.3s;
+  }
+
+  /* ===== MOBILE D-PAD ===== */
+  #dpad {
+    position: absolute;
+    bottom: 50px;
+    left: 20px;
+    z-index: 15;
+    display: none;
+    width: 140px;
+    height: 140px;
+  }
+  .dpad-btn {
+    position: absolute;
+    width: 46px;
+    height: 46px;
+    background: rgba(155,89,182,0.5);
+    border: 2px solid rgba(200,160,255,0.6);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4em;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+  }
+  .dpad-btn:active, .dpad-btn.pressed {
+    background: rgba(155,89,182,0.9);
+    border-color: #fff;
+    transform: scale(0.92);
+  }
+  .dpad-up { top: 0; left: 50%; transform: translateX(-50%); }
+  .dpad-down { bottom: 0; left: 50%; transform: translateX(-50%); }
+  .dpad-left { left: 0; top: 50%; transform: translateY(-50%); }
+  .dpad-right { right: 0; top: 50%; transform: translateY(-50%); }
+  .dpad-center {
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 36px; height: 36px;
+    background: rgba(108,74,182,0.3);
+    border: 1px solid rgba(155,89,182,0.3);
+    border-radius: 50%;
+  }
+  .dpad-up:active,.dpad-up.pressed { transform: translateX(-50%) scale(0.92); }
+  .dpad-down:active,.dpad-down.pressed { transform: translateX(-50%) scale(0.92); }
+  .dpad-left:active,.dpad-left.pressed { transform: translateY(-50%) scale(0.92); }
+  .dpad-right:active,.dpad-right.pressed { transform: translateY(-50%) scale(0.92); }
+
+  /* ===== MOBILE D-PAD 2 (P2 CO-OP) ===== */
+  #dpad2 {
+    position: absolute;
+    bottom: 50px;
+    right: 20px;
+    z-index: 15;
+    display: none;
+    width: 140px;
+    height: 140px;
+  }
+  .dpad2-btn {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    background: rgba(232, 67, 147, 0.45);
+    border: 2px solid rgba(253, 121, 168, 0.7);
+    border-radius: 10px;
+    font-size: 1.2em;
+    color: #fff;
+    cursor: pointer;
+    transition: background 0.1s;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .dpad2-btn:active, .dpad2-btn.pressed {
+    background: rgba(232, 67, 147, 0.95);
+    border-color: #fff;
+    transform: scale(0.92);
+  }
+
+  /* Mobile action button */
+  #action-btn {
+    position: absolute;
+    bottom: 70px;
+    right: 20px;
+    z-index: 15;
+    display: none;
+    width: 60px;
+    height: 60px;
+    background: rgba(39,174,96,0.5);
+    border: 2px solid rgba(109,221,153,0.6);
+    border-radius: 50%;
+    color: #fff;
+    font-size: 1.5em;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  #action-btn:active { background: rgba(39,174,96,0.9); transform: scale(0.9); }
+
+  /* ===== MOBILE RESPONSIVE ===== */
+  @media (max-width: 700px) {
+    .game-title { font-size: 1.5em; }
+    .dev-name { font-size: 1.3em; }
+    .enemy-grid { grid-template-columns: repeat(3, 1fr); }
+    .produce-parade { font-size: 1.2em; }
+    .slide-content { padding: 0 5px; }
+    .obj-box, .tutorial-box { padding: 10px 12px; margin: 5px auto; }
+    .obj-list li { font-size: 0.78em; }
+    .btn-primary { padding: 12px 30px; font-size: 1em; }
+    .btn-next { padding: 8px 25px; font-size: 0.9em; }
+    .dev-card { padding: 10px 14px; }
+    .dev-card .info-row { font-size: 0.8em; }
+    .transition-text { font-size: 1.8em; }
+    .transition-sub { font-size: 0.85em; }
+    .win-title { font-size: 1.8em; }
+    .win-name { font-size: 1.2em; }
+    .win-stats { font-size: 0.8em; padding: 10px 16px; }
+    .win-msg { font-size: 0.8em; }
+    #game-header h1 { font-size: 0.8em; }
+    .stat { font-size: 0.7em; padding: 2px 6px; }
+    .stat-bar { gap: 4px; }
+    #sidebar { display: none; }
+    #minimap { display: none; }
+    #controls-hint { display: none; }
+    #music-btn { left: auto; right: 60px; top: auto; bottom: 8px; width: 28px; height: 28px; font-size: 0.8em; }
+    #music-label { display: none; }
+    #help-btn { right: 10px; top: auto; bottom: 8px; width: 28px; height: 28px; font-size: 0.8em; }
+    #voice-indicator { right: 145px; top: auto; bottom: 8px; font-size: 0.6em; padding: 3px 8px; }
+    #cheat-modal { padding: 14px 16px; max-width: 95vw; max-height: 88vh; }
+    .cheat-modal-header h2 { font-size: 1.05em; }
+    .cheat-buttons-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .cheat-card-btn { padding: 8px 6px; }
+    .cheat-emoji { font-size: 1.4em; }
+    .cheat-title { font-size: 0.75em; }
+    .cheat-desc { font-size: 0.6em; }
+    #enemy-alert { top: 5px; font-size: 0.65em; }
+    #level-indicator { bottom: 45px; left: 6px; }
+    #dpad { display: block; }
+    #action-btn { display: flex; align-items: center; justify-content: center; }
+    #message-overlay { padding: 14px 18px; max-width: 90vw; }
+    #message-overlay h2 { font-size: 1.1em; }
+    #message-overlay p { font-size: 0.78em; }
+    #message-overlay button { padding: 8px 20px; font-size: 0.85em; }
+  }
+
+  @media (max-width: 700px) and (orientation: landscape) {
+    #dpad { bottom: 10px; left: 10px; width: 110px; height: 110px; }
+    .dpad-btn { width: 36px; height: 36px; font-size: 1.1em; }
+    #action-btn { width: 48px; height: 48px; bottom: 20px; right: 10px; }
+    #game-header { padding: 4px 10px; }
+    #level-indicator { bottom: 5px; font-size: 0.65em; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== TITLE SCREEN (Multi-step slides) ===== -->
+<div id="title-screen">
+  <div class="stars" id="stars-bg"></div>
+
+  <!-- SLIDE 0: Title + Start Button -->
+  <div class="slide active" id="slide-0">
+    <div class="slide-content">
+      <div class="produce-parade">🍓 🍎 🥕 🌽 🍅 🥦 🍇 🍉 🍑 🍋 🍒 🍍</div>
+      <div class="game-title">🌿 Harvest Quest 🌿<br><span style="font-size:0.55em; color:#c9a0ff;">A Fruit & Veggie Labyrinth Adventure</span></div>
+      <div class="game-subtitle">✦ by Christine Jean Fernandez ✦</div>
+      <p class="slide-tagline">
+        Mag-explore sa isang magical na labyrinth!<br>
+        Ipunin ang mga prutas at gulay habang iwasan ang mga kalaban!<br>
+        <span style="color:#c9a0ff;">Explore a magical labyrinth! Collect produce and dodge enemies!</span>
+      </p>
+      <button class="btn-primary" onclick="goToSlide(1)">▶ Start / Simulan</button>
+      <div style="margin-top: 15px;">
+        <button class="btn-secondary" id="title-mode-btn" onclick="toggleMultiplayer()" style="font-size: 0.85em; padding: 8px 20px; background: rgba(108, 92, 231, 0.45); border: 2px solid #a29bfe; color: #fff; border-radius: 20px; cursor: pointer;">
+          👤 Mode: 1 Player Mode
+        </button>
+      </div>
+      <div class="step-dots">
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: Game Developer -->
+  <div class="slide" id="slide-1">
+    <div class="slide-content">
+      <div class="dev-avatar">👩‍💻</div>
+      <div class="dev-name">Christine Jean Fernandez</div>
+      <div style="color:#c9a0ff; font-size:0.85em; margin-bottom:10px;">Game Developer / Tagagawa ng Laro</div>
+      <div class="dev-card">
+        <div class="info-row">
+          <span class="info-label">👤 Name / Pangalan</span>
+          <span class="info-value">Christine Jean Fernandez</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">🎂 Age / Edad</span>
+          <span class="info-value">17 years old</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">📚 Section / Seksyon</span>
+          <span class="info-value">Nonol — Grade 12</span>
+        </div>
+        <div class="info-row">
+          <span class="info-label">💻 Strand</span>
+          <span class="info-value">TVL - ICT (Programmer)</span>
+        </div>
+      </div>
+      <p style="color:#b89adb; font-size:0.8em; margin-top:10px; font-style:italic;">
+        "Isang simpleng school project na nagbago sa labyrinth ng gaming!"<br>
+        <span style="color:#c9a0ff;">"A simple school project that changed the labyrinth of gaming!"</span>
+      </p>
+      <div class="btn-row">
+        <button class="btn-back" onclick="goToSlide(0)">← Back</button>
+        <button class="btn-next" onclick="goToSlide(2)">Next: Objectives →</button>
+      </div>
+      <div class="step-dots">
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+        <div class="step-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 2: Objectives -->
+  <div class="slide" id="slide-2">
+    <div class="slide-content">
+      <div style="font-size:2.5em; margin-bottom:5px;">🎯</div>
+      <div style="font-family:'Fredoka One',cursive; font-size:1.5em; color:#fff; margin-bottom:12px; text-shadow:0 0 15px rgba(109,221,153,0.5);">Layunin / Objectives</div>
+
+      <div class="obj-box box-tl">
+        <h3>🇵🇭 Tagalog</h3>
+        <ul class="obj-list">
+          <li>Ipunin ang <b>lahat ng prutas at gulay</b> sa bawat palapag.</li>
+          <li><b>Iwasan ang mga kalaban</b> — hahabulin ka nila kapag malapit ka!</li>
+          <li>Hanapin ang <b>exit portal (🌀)</b> pagkatapos ipunin ang lahat.</li>
+          <li>Daanan ang <b>5 na palapag</b> para manalo!</li>
+          <li>Kunin ang <b>💖 Heart Fruit</b> para mag-heal.</li>
+        </ul>
+      </div>
+
+      <div class="obj-box box-en">
+        <h3>🇬🇧 English</h3>
+        <ul class="obj-list">
+          <li>Collect <b>all fruits and vegetables</b> on each floor.</li>
+          <li><b>Avoid enemies</b> — they will chase you when nearby!</li>
+          <li>Find the <b>exit portal (🌀)</b> after collecting all produce.</li>
+          <li>Clear all <b>5 floors</b> to win the game!</li>
+          <li>Grab <b>💖 Heart Fruit</b> to restore your health.</li>
+        </ul>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goToSlide(1)">← Back</button>
+        <button class="btn-next" onclick="goToSlide(3)">Next: Tutorial →</button>
+      </div>
+      <div class="step-dots">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+        <div class="step-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 3: Tutorial / How to Play -->
+  <div class="slide" id="slide-3">
+    <div class="slide-content">
+      <div style="font-size:2em; margin-bottom:3px;">🎮</div>
+      <div style="font-family:'Fredoka One',cursive; font-size:1.3em; color:#fff; margin-bottom:8px; text-shadow:0 0 15px rgba(247,220,111,0.5);">Tutorial / Paano Laruin</div>
+
+      <div class="tutorial-box box-guide-tl">
+        <h3>🇵🇭 Tagalog</h3>
+        <ul class="obj-list">
+          <li>Gamitin ang <b>WASD</b> o <b>Arrow Keys</b> para gumalaw.</li>
+          <li>Ang <span class="rarity-tag common">common</span> produce ay madaling makita; ang <span class="rarity-tag rare">rare</span> at <span class="rarity-tag legendary">legendary</span> ay kumikinang!</li>
+          <li><b>⚠️</b> Kapag malapit ka sa kalaban, <b>hahabulin ka nito!</b></li>
+          <li>Kapag lumayo ka, <b>hihinto ang kalaban</b> at magpa-patrol.</li>
+          <li>Bawat floor ay may <b>ibang klase ng kalaban</b> na mas malakas!</li>
+          <li>Kumuha ng <b>🧼🧴🍊🧄😷 protection items</b> para <b>15 seconds</b> na shield — <b>defeat</b> ang mga kalaban!</li>
+          <li>Pakinggan ang <b>boses ng narrator</b> sa Level 2-5!</li>
+          <li><b>🎵</b> May <b>calm na musika</b> kapag safe ka; nag-i<b>intensify</b> kapag hinahabol ka!</li>
+        </ul>
+      </div>
+
+      <div class="tutorial-box box-guide-en">
+        <h3>🇬🇧 English</h3>
+        <ul class="obj-list">
+          <li>Use <b>WASD</b> or <b>Arrow Keys</b> to move.</li>
+          <li><span class="rarity-tag common">Common</span> produce is easy to spot; <span class="rarity-tag rare">rare</span> & <span class="rarity-tag legendary">legendary</span> glow!</li>
+          <li><b>⚠️</b> If an enemy is close, <b>it will chase you!</b></li>
+          <li>Run far enough and the enemy <b>stops & patrols</b> again.</li>
+          <li>Each floor has <b>stronger enemy types!</b></li>
+          <li>Collect <b>🧼🧴🍊🧄😷 protection items</b> for <b>15 seconds</b> of shield — <b>defeat</b> enemies on contact!</li>
+          <li>Listen for the <b>narrator voice</b> on Levels 2-5!</li>
+          <li><b>🎵</b> <b>Calm music</b> plays when safe; music <b>intensifies</b> when chased!</li>
+        </ul>
+      </div>
+
+      <!-- Enemy Preview Grid -->
+      <div class="enemy-preview">
+        <h4>👾 Mga Kalaban bawat Floor / Enemies per Floor</h4>
+        <div class="enemy-grid">
+          <div class="enemy-cell">
+            <span class="floor-label">🌱 F1</span>
+            <span class="enemy-emojis">🦠🪱</span>
+            Slow • 4 tiles
+          </div>
+          <div class="enemy-cell">
+            <span class="floor-label">🌿 F2</span>
+            <span class="enemy-emojis">🐛🦗</span>
+            Med • 5 tiles
+          </div>
+          <div class="enemy-cell">
+            <span class="floor-label">🌳 F3</span>
+            <span class="enemy-emojis">🕷️🐍</span>
+            Fast • 6 tiles
+          </div>
+          <div class="enemy-cell">
+            <span class="floor-label">🌙 F4</span>
+            <span class="enemy-emojis">👻🦇</span>
+            V.Fast • 7 tiles
+          </div>
+          <div class="enemy-cell">
+            <span class="floor-label">🔥 F5</span>
+            <span class="enemy-emojis">💀🔥</span>
+            Max • 8 tiles
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-display">
+        <div class="controls-grid">
+          <span class="key-badge">W A S D / ↑←↓→</span>
+          <span class="action-text">Gumalaw / Move (PC)</span>
+          <span class="key-badge">📱 D-PAD / SWIPE</span>
+          <span class="action-text">Gumalaw / Move (Mobile)</span>
+          <span class="key-badge">SPACE / ENTER</span>
+          <span class="action-text">Confirm / Tanggapin</span>
+          <span class="key-badge">🎵 BUTTON</span>
+          <span class="action-text">Mute/Unmute Music</span>
+        </div>
+        <p style="color:#b89adb; font-size:0.72em; margin-top:6px; font-style:italic;">
+          📱 Mobile? Swipe sa game area o gamitin ang D-pad buttons!<br>
+          <span style="color:#c9a0ff;">Swipe on the game area or use D-pad buttons!</span>
+        </p>
+        <div class="rarity-guide">
+          <span class="rarity-tag common">COMMON 7-15</span>
+          <span class="rarity-tag uncommon">UNCOMMON 16-28</span>
+          <span class="rarity-tag rare">RARE 30-55</span>
+          <span class="rarity-tag legendary">LEGENDARY 55-100</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn-back" onclick="goToSlide(2)">← Back</button>
+        <button class="btn-primary" onclick="startGame()" style="margin-top:10px; padding:12px 40px; font-size:1.1em;">🌿 Maglaro Na! / Play Now!</button>
+      </div>
+      <div class="step-dots">
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot done"></div>
+        <div class="step-dot active"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NAME INPUT SCREEN ===== -->
+<div id="name-screen">
+  <div class="name-content" style="max-width:540px;">
+    <div style="font-size:2.8em; margin-bottom:8px;" id="name-screen-emojis">👨‍🌾</div>
+    <div style="font-family:'Fredoka One',cursive; font-size:1.6em; color:#fff; margin-bottom:12px; text-shadow:0 0 15px rgba(155,89,182,0.6);" id="name-screen-title">
+      Isulat ang Imong Pangalan<br>
+      <span style="font-size:0.7em; color:#c9a0ff;">Enter Your Name</span>
+    </div>
+    
+    <!-- Player 1 Input -->
+    <div style="margin-bottom:10px;">
+      <input type="text" id="player-name-input" placeholder="🧑‍🌾 Pangalan / Name" maxlength="20" autocomplete="off" />
+    </div>
+    
+    <!-- Player 2 Input (Only visible in 2P Co-op Mode) -->
+    <div id="player2-name-container" style="display:none; margin-bottom:12px;">
+      <input type="text" id="player2-name-input" placeholder="👩‍🌾 Player 2 Name (Partner)" maxlength="20" autocomplete="off" />
+    </div>
+
+    <!-- Mobile 2P Connection & Gameplay Guide (Only visible in 2P Co-op Mode) -->
+    <div id="mobile-2p-guide" style="display:none; margin-top:12px; margin-bottom:14px; text-align:left; background:rgba(18,8,38,0.95); border:2px solid #ff80df; border-radius:16px; padding:12px 16px; box-shadow:0 0 15px rgba(255,128,223,0.3);">
+      <h3 style="font-family:'Fredoka One',cursive; color:#ff80df; font-size:0.95em; margin-bottom:8px; text-align:center;">
+        📱 PAANO MAG-CONNECT AT MAGLARO SA CELLPHONE (2P CO-OP GUIDE)
+      </h3>
+      <div style="font-size:0.75em; color:#fff; line-height:1.45; margin-bottom:8px;">
+        <b>🤝 1. Local Co-op sa 1 Cellphone (Shared Screen):</b><br>
+        <span style="color:#c9a0ff;">I-rotate ang cellphone nang <b>pahiga (Landscape)</b>. Si <b>P1 (🧑‍🌾)</b> ay gagamit ng <b>Left D-Pad</b> sa kaliwa, at si <b>P2 (👩‍🌾)</b> ay gagamit ng <b>Right D-Pad</b> sa kanan! Hawakan sa magkabilang dulo o ipatong sa lamesa.</span>
+      </div>
+      <div style="font-size:0.75em; color:#fff; line-height:1.45; margin-bottom:8px;">
+        <b>📡 2. Mag-Connect gamit ang Sari-sariling CP (Wi-Fi / Hotspot / Share Link):</b><br>
+        <span style="color:#c9a0ff;">I-share o i-send ang file/link ng game (<b>index.html</b>) sa Messenger, Bluetooth, o Local Wi-Fi Hotspot sa iyong kalaro upang makalaro sa kanya-kanyang device, o i-screen mirror sa TV/tablet!</span>
+      </div>
+      <div style="font-size:0.72em; color:#a29bfe; text-align:center; font-style:italic;">
+        💡 Tip: Sa PC, si P1 = WASD, si P2 = Arrow Keys.
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="startGameWithName()" style="margin-top:10px;">
+      🌿 Magsimula Na! / Start Now! 🌿
+    </button>
+    <p style="color:#b89adb; font-size:0.78em; margin-top:14px; font-style:italic;">
+      Ang pangalan ninyo ay gagamitin sa buong laro — header, character tags, at victory screen! 🏆<br>
+      <span style="color:#c9a0ff;">Your names will appear throughout the adventure!</span>
+    </p>
+  </div>
+</div>
+
+<!-- ===== LEVEL TRANSITION ===== -->
+<div id="level-transition">
+  <canvas id="transitionCanvas"></canvas>
+  <div class="transition-text" id="trans-title"></div>
+  <div class="transition-sub" id="trans-sub"></div>
+</div>
+
+<!-- ===== WIN SCREEN ===== -->
+<div id="win-screen">
+  <div class="win-trophy">🏆</div>
+  <div class="win-title">🎉 YOU WIN! 🎉</div>
+  <div class="win-name" id="win-player-name">🌟 <span id="win-name-text">Farmer</span> 🌟</div>
+  <div class="win-msg" id="win-message">
+    Maligayang pagkakapanalo, <span id="win-farmer-name">Farmer</span>!<br>
+    Nakumpleto mo ang lahat ng 5 na palapag ng Harvest Quest!<br><br>
+    <span style="color:#c9a0ff;">Congratulations, <span id="win-congrats-name">Farmer</span>!</span><br>
+    You cleared all 5 floors of Harvest Quest!
+  </div>
+  <div class="win-stats">
+    🏆 Final Score: <span id="win-score">0</span><br>
+    💰 Coins Earned: <span id="win-coins">0</span><br>
+    🌿 Floors Cleared: <span id="win-floors">0</span> / 5<br>
+    🧺 Types Collected: <span id="win-types">0</span> / 24
+  </div>
+  <div class="produce-parade" style="font-size:2em;">🍓🥕🍇🍉🍍🥑🥭⭐🫐🍒</div>
+  <div style="color:#c9a0ff; font-size:0.8em; margin-top:5px;">
+    👩‍💻 Game by Christine Jean Fernandez<br>
+    Section: Nonol 12 | Strand: Programmer
+  </div>
+  <button id="play-again-btn" onclick="playAgain()">🔄 Maglaro Muli / Play Again</button>
+</div>
+
+<!-- ===== GAME UI ===== -->
+<div id="game-ui">
+  <div id="game-header">
+    <h1>🌿 Harvest Quest 🌿</h1>
+    <div class="stat-bar">
+      <div class="stat"><span class="icon">👤</span> <span id="player-display">Farmer</span></div>
+      <div class="stat" id="mode-stat-btn" onclick="toggleMultiplayer()" style="cursor: pointer; background: rgba(108, 92, 231, 0.45); border: 1px solid #a29bfe; border-radius: 12px; padding: 2px 8px;" title="Click to toggle 1P / 2P Co-op Mode">
+        <span class="icon" id="mode-stat-icon">👤</span> <span id="mode-stat-text">1P</span>
+      </div>
+      <div class="stat"><span class="icon">💰</span> <span id="coins">0</span></div>
+      <div class="stat"><span class="icon">💚</span> <span id="health">5</span>/<span id="max-health">5</span></div>
+      <div class="stat"><span class="icon">⭐</span> Floor <span id="level-num">1</span></div>
+      <div class="stat"><span class="icon">🏆</span> <span id="score">0</span></div>
+    </div>
+  </div>
+
+  <div id="game-container">
+    <canvas id="gameCanvas"></canvas>
+    <div id="minimap"><canvas id="minimapCanvas" width="120" height="120"></canvas></div>
+    <button id="help-btn" onclick="toggleHelp()">?</button>
+    <button id="music-btn" onclick="toggleMusic()">🎵</button>
+    <div id="music-label">🎵 Calm</div>
+    <div id="voice-indicator"><span class="voice-icon">🔊</span> Narrator...</div>
+    <div id="enemy-alert">⚠️ MAY KALABAN! / ENEMY NEARBY!</div>
+    <div id="sidebar">
+      <h3>🧺 Collection</h3>
+      <div class="collection-grid" id="collectionGrid"></div>
+      <div style="margin-top:6px; font-size:0.68em; color:#a080cc; text-align:center;">
+        <span id="collection-count">0</span> / <span id="collection-total">0</span> types
+      </div>
+    </div>
+    <div id="level-indicator">🌿 Floor: <span id="floor-num">1</span></div>
+
+    <div id="protection-display">🛡️ <span id="protection-time">0</span>s</div>
+    <div id="controls-hint">WASD/↑←↓→ = Move | SPACE = Confirm | ? = Guide</div>
+    <div id="dpad">
+      <button class="dpad-btn dpad-up" data-dir="up">▲</button>
+      <button class="dpad-btn dpad-down" data-dir="down">▼</button>
+      <button class="dpad-btn dpad-left" data-dir="left">◀</button>
+      <button class="dpad-btn dpad-right" data-dir="right">▶</button>
+      <div class="dpad-center"></div>
+    </div>
+    <div id="dpad2" style="display: none;">
+      <button class="dpad2-btn dpad-up" data-dir2="up">▲</button>
+      <button class="dpad2-btn dpad-down" data-dir2="down">▼</button>
+      <button class="dpad2-btn dpad-left" data-dir2="left">◀</button>
+      <button class="dpad2-btn dpad-right" data-dir2="right">▶</button>
+      <div class="dpad-center" style="background: #e84393;"></div>
+    </div>
+    <button id="action-btn">✓</button>
+    <div id="message-overlay">
+      <h2 id="msg-title"></h2>
+      <p id="msg-body"></p>
+      <button id="msg-btn" onclick="closeMessage()">Continue</button>
+    </div>
+
+    <!-- ===== DEVELOPER CHEAT MODAL (CP & DESKTOP) ===== -->
+    <div id="cheat-modal" style="display: none;">
+      <div class="cheat-modal-header">
+        <h2>⚡ DEVELOPER CHEAT MENU ⚡</h2>
+        <button class="close-cheat-btn" onclick="closeCheatModal()">✕</button>
+      </div>
+      <p class="cheat-modal-subtitle">Para sa Owner & CP / Mobile Users (Christine Jean's Labyrinth)</p>
+      
+      <div class="cheat-input-container">
+        <input type="text" id="cheat-input" placeholder="I-type dito ang cheat (HP, GOD, COINS...)" autocomplete="off" autocapitalize="characters" />
+        <button onclick="applyCheatInput()">⚡ Gamitin</button>
+      </div>
+
+      <div class="cheat-buttons-grid">
+        <button class="cheat-card-btn" onclick="activateCheat('health')">
+          <span class="cheat-emoji">💚</span>
+          <span class="cheat-title">HP Restore (5/5 Max)</span>
+          <span class="cheat-desc">Magdagdag ng buhay hanggang 5/5 max!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="activateCheat('god')">
+          <span class="cheat-emoji">🔱</span>
+          <span class="cheat-title">God Mode (Invincible)</span>
+          <span class="cheat-desc">Walang kamatayan laban sa mga kalaban!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="activateCheat('power')">
+          <span class="cheat-emoji">🛡️</span>
+          <span class="cheat-title">Infinite Shield</span>
+          <span class="cheat-desc">Walang katapusang proteksyon / shield!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="activateCheat('speed')">
+          <span class="cheat-emoji">⚡</span>
+          <span class="cheat-title">Super Speed</span>
+          <span class="cheat-desc">Napakabilis na pagtakbo ng character!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="activateCheat('coins')">
+          <span class="cheat-emoji">💰</span>
+          <span class="cheat-title">+1,000 Coins & Score</span>
+          <span class="cheat-desc">Dagdag 1,000 barya at puntos agad!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="activateCheat('reveal')">
+          <span class="cheat-emoji">👁️</span>
+          <span class="cheat-title">Reveal All Enemies</span>
+          <span class="cheat-desc">Ipakita sa minimap lahat ng kalaban!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="activateCheat('allitems')">
+          <span class="cheat-emoji">🎒</span>
+          <span class="cheat-title">Collect All Items</span>
+          <span class="cheat-desc">Kunin lahat ng pananim sa floor na ito!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="activateCheat('win')">
+          <span class="cheat-emoji">🏆</span>
+          <span class="cheat-title">Complete Floor (Win)</span>
+          <span class="cheat-desc">Tapusin agad at lumipat sa susunod na level!</span>
+        </button>
+        <button class="cheat-card-btn" onclick="toggleMultiplayer(); closeCheatModal();">
+          <span class="cheat-emoji">👥</span>
+          <span class="cheat-title">Toggle 2P Co-op</span>
+          <span class="cheat-desc">I-on o i-off ang 2-Player Co-op mode!</span>
+        </button>
+        <button class="cheat-card-btn reset-btn" onclick="deactivateAllCheats()">
+          <span class="cheat-emoji">❌</span>
+          <span class="cheat-title">Turn Off Cheats</span>
+          <span class="cheat-desc">I-reset o i-off ang lahat ng cheats.</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ SLIDE SYSTEM ============
+let currentSlide = 0;
+const totalSlides = 4;
+
+function goToSlide(n) {
+  if (n < 0 || n >= totalSlides) return;
+  const oldSlide = document.getElementById('slide-' + currentSlide);
+  const newSlide = document.getElementById('slide-' + n);
+
+  oldSlide.classList.remove('active');
+  if (n > currentSlide) oldSlide.classList.add('exit-left');
+  setTimeout(() => oldSlide.classList.remove('exit-left'), 500);
+
+  currentSlide = n;
+  newSlide.classList.add('active');
+}
+
+// ============ SPEECH ============
+function speak(text, onEnd) {
+  if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
+  speechSynthesis.cancel();
+  const utter = new SpeechSynthesisUtterance(text);
+  utter.lang = 'en-US';
+  utter.rate = 0.92;
+  utter.pitch = 1.15;
+  utter.volume = 1;
+  const voices = speechSynthesis.getVoices();
+  const preferred = voices.find(v => v.lang.startsWith('en') && v.name.includes('Female'))
+    || voices.find(v => v.lang.startsWith('en')) || voices[0];
+  if (preferred) utter.voice = preferred;
+  utter.onend = () => { document.getElementById('voice-indicator').classList.remove('active'); if (onEnd) onEnd(); };
+  utter.onerror = () => { document.getElementById('voice-indicator').classList.remove('active'); if (onEnd) onEnd(); };
+  document.getElementById('voice-indicator').classList.add('active');
+  speechSynthesis.speak(utter);
+}
+if ('speechSynthesis' in window) {
+  speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+}
+
+// ============ MUSIC ENGINE (Web Audio API) ============
+let audioCtx = null;
+let musicMuted = false;
+let musicMode = 'calm'; // 'calm' or 'chase'
+let musicInitialized = false;
+
+// Calm music nodes
+let calmGain = null;
+let calmOscillators = [];
+let calmInterval = null;
+
+// Chase music nodes
+let chaseGain = null;
+let chaseOscillators = [];
+let chaseInterval = null;
+
+// Note frequencies
+const NOTES = {
+  C3:130.81, D3:146.83, E3:164.81, F3:174.61, G3:196.00, A3:220.00, B3:246.94,
+  C4:261.63, D4:293.66, E4:329.63, F4:349.23, G4:392.00, A4:440.00, B4:493.88,
+  C5:523.25, D5:587.33, E5:659.25, F5:698.46, G5:783.99, A5:880.00,
+};
+
+// Calm melody notes (pentatonic, gentle)
+const CALM_MELODY = [
+  NOTES.E4, NOTES.G4, NOTES.A4, NOTES.C5, NOTES.A4, NOTES.G4, NOTES.E4, NOTES.D4,
+  NOTES.C4, NOTES.E4, NOTES.G4, NOTES.A4, NOTES.G4, NOTES.E4, NOTES.C4, NOTES.D4,
+  NOTES.E4, NOTES.A4, NOTES.C5, NOTES.E5, NOTES.C5, NOTES.A4, NOTES.G4, NOTES.E4,
+  NOTES.D4, NOTES.G4, NOTES.A4, NOTES.C5, NOTES.A4, NOTES.G4, NOTES.E4, NOTES.C4,
+];
+
+// Chase melody notes (dissonant, intense, fast)
+const CHASE_MELODY = [
+  NOTES.E4, NOTES.F4, NOTES.E4, NOTES.D4, NOTES.E4, NOTES.F4, NOTES.G4, NOTES.F4,
+  NOTES.E4, NOTES.D4, NOTES.C4, NOTES.D4, NOTES.E4, NOTES.E4, NOTES.F4, NOTES.E4,
+  NOTES.A3, NOTES.B3, NOTES.A3, NOTES.G3, NOTES.A3, NOTES.B3, NOTES.C4, NOTES.B3,
+  NOTES.E4, NOTES.G4, NOTES.A4, NOTES.G4, NOTES.F4, NOTES.E4, NOTES.D4, NOTES.E4,
+];
+
+// Calm bass pattern
+const CALM_BASS = [NOTES.C3, NOTES.E3, NOTES.G3, NOTES.C3, NOTES.A3, NOTES.E3, NOTES.G3, NOTES.C3];
+
+// Chase bass pattern (driving)
+const CHASE_BASS = [NOTES.C3, NOTES.C3, NOTES.E3, NOTES.C3, NOTES.D3, NOTES.D3, NOTES.F3, NOTES.D3];
+
+function initAudio() {
+  if (audioCtx) return;
+  try {
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    musicInitialized = true;
+    startCalmMusic();
+  } catch(e) {
+    console.log('Audio not supported');
+  }
+}
+
+function playNote(freq, duration, type, gainNode, volume, detune) {
+  if (!audioCtx || musicMuted) return;
+  const osc = audioCtx.createOscillator();
+  const env = audioCtx.createGain();
+  osc.type = type || 'sine';
+  osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+  if (detune) osc.detune.setValueAtTime(detune, audioCtx.currentTime);
+  env.gain.setValueAtTime(0, audioCtx.currentTime);
+  env.gain.linearRampToValueAtTime(volume, audioCtx.currentTime + 0.02);
+  env.gain.linearRampToValueAtTime(volume * 0.7, audioCtx.currentTime + duration * 0.5);
+  env.gain.linearRampToValueAtTime(0, audioCtx.currentTime + duration);
+  osc.connect(env);
+  env.connect(gainNode);
+  osc.start(audioCtx.currentTime);
+  osc.stop(audioCtx.currentTime + duration);
+}
+
+function startCalmMusic() {
+  if (!audioCtx || calmInterval) return;
+  calmGain = audioCtx.createGain();
+  calmGain.gain.setValueAtTime(0.12, audioCtx.currentTime);
+  calmGain.connect(audioCtx.destination);
+
+  let melodyIdx = 0;
+  let bassIdx = 0;
+
+  function playCalmBeat() {
+    if (!audioCtx || musicMuted || musicMode !== 'calm') return;
+    // Melody note
+    let note = CALM_MELODY[melodyIdx % CALM_MELODY.length];
+    playNote(note, 0.5, 'sine', calmGain, 0.15);
+    // Soft harmony
+    playNote(note * 1.5, 0.4, 'triangle', calmGain, 0.05);
+    melodyIdx++;
+    // Bass every 2 beats
+    if (melodyIdx % 2 === 0) {
+      let bass = CALM_BASS[bassIdx % CALM_BASS.length];
+      playNote(bass, 0.8, 'sine', calmGain, 0.08);
+      bassIdx++;
+    }
+  }
+
+  calmInterval = setInterval(playCalmBeat, 400); // Slow tempo
+}
+
+function startChaseMusic() {
+  if (!audioCtx || chaseInterval) return;
+  chaseGain = audioCtx.createGain();
+  chaseGain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+  chaseGain.connect(audioCtx.destination);
+
+  let melodyIdx = 0;
+  let bassIdx = 0;
+
+  function playChaseBeat() {
+    if (!audioCtx || musicMuted || musicMode !== 'chase') return;
+    // Fast intense melody
+    let note = CHASE_MELODY[melodyIdx % CHASE_MELODY.length];
+    playNote(note, 0.15, 'sawtooth', chaseGain, 0.1);
+    // Dissonant trill
+    playNote(note * 1.06, 0.12, 'square', chaseGain, 0.04);
+    // Rapid arpeggio
+    if (melodyIdx % 2 === 0) {
+      playNote(note * 2, 0.1, 'triangle', chaseGain, 0.06);
+    }
+    melodyIdx++;
+    // Driving bass
+    if (melodyIdx % 2 === 0) {
+      let bass = CHASE_BASS[bassIdx % CHASE_BASS.length];
+      playNote(bass, 0.2, 'sawtooth', chaseGain, 0.12);
+      bassIdx++;
+    }
+    // Percussion-like hits
+    if (melodyIdx % 4 === 0) {
+      playNote(80, 0.08, 'square', chaseGain, 0.15);
+    }
+  }
+
+  chaseInterval = setInterval(playChaseBeat, 150); // Fast tempo!
+}
+
+function stopCalmMusic() {
+  if (calmInterval) { clearInterval(calmInterval); calmInterval = null; }
+  if (calmGain) {
+    try { calmGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3); } catch(e) {}
+    setTimeout(() => { try { calmGain.disconnect(); } catch(e) {} calmGain = null; }, 350);
+  }
+}
+
+function stopChaseMusic() {
+  if (chaseInterval) { clearInterval(chaseInterval); chaseInterval = null; }
+  if (chaseGain) {
+    try { chaseGain.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.3); } catch(e) {}
+    setTimeout(() => { try { chaseGain.disconnect(); } catch(e) {} chaseGain = null; }, 350);
+  }
+}
+
+function switchToChase() {
+  if (musicMode === 'chase' || musicMuted) return;
+  musicMode = 'chase';
+  stopCalmMusic();
+  setTimeout(() => startChaseMusic(), 350);
+  let label = document.getElementById('music-label');
+  if (label) { label.textContent = '🔴 CHASE!'; label.style.borderColor = '#e74c3c'; label.style.color = '#e74c3c'; }
+}
+
+function switchToCalm() {
+  if (musicMode === 'calm' || musicMuted) return;
+  musicMode = 'calm';
+  stopChaseMusic();
+  setTimeout(() => startCalmMusic(), 350);
+  let label = document.getElementById('music-label');
+  if (label) { label.textContent = '🎵 Calm'; label.style.borderColor = '#f39c12'; label.style.color = '#f7dc6f'; }
+}
+
+function toggleMusic() {
+  musicMuted = !musicMuted;
+  let btn = document.getElementById('music-btn');
+  let label = document.getElementById('music-label');
+  if (musicMuted) {
+    btn.classList.add('muted');
+    btn.textContent = '🔇';
+    label.textContent = '🔇 Muted';
+    label.style.borderColor = '#666';
+    label.style.color = '#666';
+    stopCalmMusic();
+    stopChaseMusic();
+  } else {
+    btn.classList.remove('muted');
+    btn.textContent = '🎵';
+    if (!audioCtx) initAudio();
+    if (state.enemyChasing) {
+      musicMode = 'calm'; // Will switch to chase
+      switchToChase();
+    } else {
+      musicMode = 'chase'; // Will switch to calm
+      switchToCalm();
+    }
+  }
+}
+
+// Play a quick SFX sound
+function playSFX(type) {
+  if (!audioCtx || musicMuted) return;
+  let sfxGain = audioCtx.createGain();
+  sfxGain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+  sfxGain.connect(audioCtx.destination);
+  switch(type) {
+    case 'collect':
+      playNote(NOTES.C5, 0.1, 'sine', sfxGain, 0.2);
+      setTimeout(() => playNote(NOTES.E5, 0.1, 'sine', sfxGain, 0.2), 80);
+      setTimeout(() => playNote(NOTES.G5, 0.15, 'sine', sfxGain, 0.15), 160);
+      break;
+    case 'hurt':
+      playNote(150, 0.2, 'sawtooth', sfxGain, 0.2);
+      setTimeout(() => playNote(100, 0.3, 'sawtooth', sfxGain, 0.15), 100);
+      break;
+    case 'heal':
+      playNote(NOTES.E4, 0.15, 'sine', sfxGain, 0.15);
+      setTimeout(() => playNote(NOTES.A4, 0.15, 'sine', sfxGain, 0.15), 100);
+      setTimeout(() => playNote(NOTES.C5, 0.2, 'sine', sfxGain, 0.15), 200);
+      setTimeout(() => playNote(NOTES.E5, 0.3, 'sine', sfxGain, 0.12), 300);
+      break;
+    case 'portal':
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => playNote(NOTES.C4 * Math.pow(2, i/5), 0.2, 'sine', sfxGain, 0.1), i * 100);
+      }
+      break;
+    case 'levelup':
+      let fanfare = [NOTES.C4, NOTES.E4, NOTES.G4, NOTES.C5, NOTES.E5, NOTES.G5];
+      fanfare.forEach((n, i) => {
+        setTimeout(() => playNote(n, 0.25, 'triangle', sfxGain, 0.15), i * 120);
+      });
+      break;
+    case 'defeat':
+      playNote(300, 0.1, 'square', sfxGain, 0.15);
+      setTimeout(() => playNote(400, 0.1, 'square', sfxGain, 0.15), 50);
+      setTimeout(() => playNote(500, 0.15, 'square', sfxGain, 0.12), 100);
+      break;
+  }
+}
+
+// ============ LEVEL TRANSITIONS ============
+const LEVEL_THEMES = {
+  2: {
+    title: '🌿 Level 2: Lumalim ang Labyrinth',
+    sub: 'The Labyrinth Grows Deeper / Mga Baging ay Lumalaki!',
+    bg: 'linear-gradient(135deg, #0a2e1a, #1a5c30, #2d8c4a)',
+    particles: 'vines',
+    voice: 'Welcome to Level 2! The labyrinth grows deeper. Watch out for caterpillars and crickets. They will chase you if you get too close. Good luck, farmer!',
+  },
+  3: {
+    title: '🌳 Level 3: Gubat ng Panganib',
+    sub: 'Forest of Danger / Dangal ng Kalikasan!',
+    bg: 'linear-gradient(135deg, #1a0a2e, #2d1b4a, #4a2d6e)',
+    particles: 'leaves',
+    voice: 'Level 3! The Forest of Danger! Spiders and snakes lurk in the shadows. They see farther and move faster. Stay alert and collect everything!',
+  },
+  4: {
+    title: '🌙 Level 4: Gabi ng Labyrinth',
+    sub: 'Labyrinth Night / Dilim at Takot!',
+    bg: 'linear-gradient(135deg, #000010, #0a0a3a, #1a0a4a)',
+    particles: 'stars',
+    voice: 'Level 4! Welcome to Labyrinth Night! Ghosts and bats haunt these halls. They can chase you from far away. Be brave, farmer!',
+  },
+  5: {
+    title: '🔥 Level 5: Huling Hamon',
+    sub: 'The Final Challenge / Pinakamalaking Pagsubok!',
+    bg: 'linear-gradient(135deg, #2e0a0a, #5c1a1a, #8c2a0a)',
+    particles: 'fire',
+    voice: 'Level 5! The Final Challenge! Skeletons and fire wisps guard the last floor. They are the fastest and see the farthest. This is it! Show them what you got!',
+  },
+};
+
+let transitionAnimId = null;
+
+function playLevelTransition(level, callback) {
+  const theme = LEVEL_THEMES[level];
+  if (!theme) { if (callback) callback(); return; }
+  const overlay = document.getElementById('level-transition');
+  const canvas = document.getElementById('transitionCanvas');
+  const titleEl = document.getElementById('trans-title');
+  const subEl = document.getElementById('trans-sub');
+  canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+  const tctx = canvas.getContext('2d');
+  titleEl.textContent = theme.title;
+  titleEl.style.color = level===5?'#ff6b35':level===4?'#9b59ff':level===3?'#27ae60':'#f1c40f';
+  subEl.textContent = theme.sub;
+  overlay.style.background = theme.bg;
+  overlay.classList.add('active');
+
+  let particles = [];
+  const pType = theme.particles;
+  for (let i = 0; i < 60; i++) particles.push(createTransParticle(pType, canvas));
+
+  function createTransParticle(type, c) {
+    const p = { x: Math.random()*c.width, y: Math.random()*c.height };
+    switch(type) {
+      case 'vines':
+        p.color=['#2ecc71','#27ae60','#1abc9c','#16a085'][Math.floor(Math.random()*4)];
+        p.size=2+Math.random()*4; p.vx=(Math.random()-0.5)*1.5; p.vy=-1-Math.random()*2; p.type='rising'; break;
+      case 'leaves':
+        p.color=['#27ae60','#f39c12','#e67e22','#e74c3c'][Math.floor(Math.random()*4)];
+        p.size=4+Math.random()*6; p.vx=(Math.random()-0.5)*2; p.vy=1+Math.random()*2; p.rot=Math.random()*Math.PI*2; p.rotSpeed=(Math.random()-0.5)*0.1; p.type='leaf'; break;
+      case 'stars':
+        p.color=['#fff','#c9a0ff','#f1c40f','#7ec8e3'][Math.floor(Math.random()*4)];
+        p.size=1+Math.random()*3; p.vx=0; p.vy=0; p.twinkle=Math.random()*Math.PI*2; p.type='twinkle'; break;
+      case 'fire':
+        p.color=['#ff6b35','#f39c12','#e74c3c','#ffcc02'][Math.floor(Math.random()*4)];
+        p.size=3+Math.random()*5; p.x=Math.random()*c.width; p.y=c.height+Math.random()*50; p.vx=(Math.random()-0.5)*2; p.vy=-2-Math.random()*4; p.type='fire'; break;
+    }
+    return p;
+  }
+
+  let frame = 0;
+  const duration = 200;
+
+  function animate() {
+    frame++;
+    tctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (let p of particles) {
+      switch(p.type) {
+        case 'rising':
+          p.x+=p.vx+Math.sin(frame*0.05+p.x*0.01)*0.5; p.y+=p.vy;
+          if(p.y<-20){p.y=canvas.height+20;p.x=Math.random()*canvas.width;}
+          tctx.fillStyle=p.color; tctx.globalAlpha=0.7;
+          tctx.beginPath(); tctx.arc(p.x,p.y,p.size,0,Math.PI*2); tctx.fill();
+          tctx.strokeStyle=p.color; tctx.lineWidth=1; tctx.globalAlpha=0.3;
+          tctx.beginPath(); tctx.moveTo(p.x,p.y+p.size); tctx.lineTo(p.x+Math.sin(frame*0.1)*5,p.y+p.size+15); tctx.stroke();
+          break;
+        case 'leaf':
+          p.x+=p.vx+Math.sin(frame*0.03+p.y*0.01)*0.8; p.y+=p.vy; p.rot+=p.rotSpeed;
+          if(p.y>canvas.height+20){p.y=-20;p.x=Math.random()*canvas.width;}
+          tctx.save(); tctx.translate(p.x,p.y); tctx.rotate(p.rot);
+          tctx.fillStyle=p.color; tctx.globalAlpha=0.8;
+          tctx.beginPath(); tctx.ellipse(0,0,p.size,p.size/2,0,0,Math.PI*2); tctx.fill();
+          tctx.restore(); break;
+        case 'twinkle':
+          p.twinkle+=0.08;
+          tctx.fillStyle=p.color; tctx.globalAlpha=0.3+Math.abs(Math.sin(p.twinkle))*0.7;
+          tctx.beginPath(); tctx.arc(p.x,p.y,p.size,0,Math.PI*2); tctx.fill();
+          if(Math.sin(p.twinkle)>0.8){
+            tctx.strokeStyle=p.color; tctx.lineWidth=0.5; tctx.globalAlpha=0.5;
+            tctx.beginPath(); tctx.moveTo(p.x-p.size*3,p.y); tctx.lineTo(p.x+p.size*3,p.y);
+            tctx.moveTo(p.x,p.y-p.size*3); tctx.lineTo(p.x,p.y+p.size*3); tctx.stroke();
+          } break;
+        case 'fire':
+          p.x+=p.vx; p.y+=p.vy; p.size*=0.99;
+          if(p.y<-20||p.size<0.5){p.x=Math.random()*canvas.width;p.y=canvas.height+20;p.size=3+Math.random()*5;}
+          tctx.fillStyle=p.color; tctx.globalAlpha=0.8*(p.size/8);
+          tctx.beginPath(); tctx.arc(p.x,p.y,p.size,0,Math.PI*2); tctx.fill();
+          tctx.globalAlpha=0.2; tctx.beginPath(); tctx.arc(p.x,p.y,p.size*2,0,Math.PI*2); tctx.fill();
+          break;
+      }
+    }
+    tctx.globalAlpha=1;
+    if(frame<duration) transitionAnimId=requestAnimationFrame(animate);
+    else endTransition(overlay,callback);
+  }
+  setTimeout(()=>{speak(theme.voice);},600);
+  animate();
+}
+
+function endTransition(overlay, callback) {
+  overlay.style.transition='opacity 0.5s'; overlay.style.opacity='0';
+  setTimeout(()=>{overlay.classList.remove('active');overlay.style.opacity='1';overlay.style.transition='';if(callback)callback();},500);
+}
+
+// ============ STARS BG ============
+(function(){
+  const c=document.getElementById('stars-bg');
+  for(let i=0;i<80;i++){
+    let s=document.createElement('div'); s.className='star';
+    let sz=1+Math.random()*3;
+    s.style.width=sz+'px'; s.style.height=sz+'px';
+    s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%';
+    s.style.animationDelay=Math.random()*2+'s';
+    s.style.animationDuration=(1.5+Math.random()*2)+'s';
+    c.appendChild(s);
+  }
+})();
+
+// ============ CONFIG ============
+const MAX_FLOOR = 5;
+// Responsive tile/viewport size
+const isMobileDevice = window.innerWidth <= 700;
+const TILE = isMobileDevice ? 28 : 36;
+const VIEWPORT_TILES_X = isMobileDevice ? Math.min(17, Math.floor(window.innerWidth / TILE)) : 23;
+const VIEWPORT_TILES_Y = isMobileDevice ? Math.min(13, Math.floor((window.innerHeight - 120) / TILE)) : 17;
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+canvas.width = VIEWPORT_TILES_X * TILE;
+canvas.height = VIEWPORT_TILES_Y * TILE;
+const mmCanvas = document.getElementById('minimapCanvas');
+const mmCtx = mmCanvas.getContext('2d');
+
+// ============ ENEMIES ============
+const LEVEL_ENEMIES = {
+  1:{types:[{emoji:'🦠',name:'Slime Mold',speed:28,range:3,damage:1},{emoji:'🪱',name:'Worm',speed:30,range:3,damage:1}],count:3}, // EASY
+  2:{types:[{emoji:'🐛',name:'Caterpillar',speed:24,range:4,damage:1},{emoji:'🦗',name:'Cricket',speed:22,range:4,damage:1}],count:5}, // EASY
+  3:{types:[{emoji:'🕷️',name:'Spider',speed:18,range:5,damage:2},{emoji:'🐍',name:'Snake',speed:20,range:5,damage:2}],count:8}, // MEDIUM
+  4:{types:[{emoji:'👻',name:'Ghost',speed:15,range:6,damage:2},{emoji:'🦇',name:'Bat',speed:14,range:6,damage:2}],count:11}, // MEDIUM
+  5:{types:[{emoji:'💀',name:'Skeleton',speed:11,range:8,damage:3},{emoji:'🔥',name:'Fire Wisp',speed:10,range:9,damage:3},{emoji:'👹',name:'Demon',speed:9,range:10,damage:4}],count:15}, // HARDEST
+};
+
+// ============ PRODUCE ============
+const PRODUCE = [
+  {id:'strawberry',emoji:'🍓',name:'Strawberry',value:10,rarity:'common',color:'#e74c3c'},
+  {id:'apple',emoji:'🍎',name:'Apple',value:12,rarity:'common',color:'#c0392b'},
+  {id:'carrot',emoji:'🥕',name:'Carrot',value:8,rarity:'common',color:'#e67e22'},
+  {id:'corn',emoji:'🌽',name:'Corn',value:15,rarity:'common',color:'#f1c40f'},
+  {id:'tomato',emoji:'🍅',name:'Tomato',value:11,rarity:'common',color:'#e74c3c'},
+  {id:'broccoli',emoji:'🥦',name:'Broccoli',value:14,rarity:'uncommon',color:'#27ae60'},
+  {id:'grapes',emoji:'🍇',name:'Grapes',value:18,rarity:'uncommon',color:'#8e44ad'},
+  {id:'watermelon',emoji:'🍉',name:'Watermelon',value:25,rarity:'uncommon',color:'#2ecc71'},
+  {id:'peach',emoji:'🍑',name:'Peach',value:20,rarity:'uncommon',color:'#f39c12'},
+  {id:'lemon',emoji:'🍋',name:'Lemon',value:16,rarity:'uncommon',color:'#f1c40f'},
+  {id:'cherry',emoji:'🍒',name:'Cherry',value:22,rarity:'rare',color:'#c0392b'},
+  {id:'pineapple',emoji:'🍍',name:'Pineapple',value:35,rarity:'rare',color:'#f39c12'},
+  {id:'eggplant',emoji:'🍆',name:'Eggplant',value:30,rarity:'rare',color:'#6c3483'},
+  {id:'avocado',emoji:'🥑',name:'Avocado',value:40,rarity:'rare',color:'#27ae60'},
+  {id:'mango',emoji:'🥭',name:'Mango',value:45,rarity:'legendary',color:'#f39c12'},
+  {id:'starfruit',emoji:'⭐',name:'Star Fruit',value:100,rarity:'legendary',color:'#f1c40f'},
+  {id:'dragonfruit',emoji:'🐉',name:'Dragon Fruit',value:80,rarity:'legendary',color:'#e91e63'},
+  {id:'coconut',emoji:'🥥',name:'Coconut',value:50,rarity:'rare',color:'#795548'},
+  {id:'lettuce',emoji:'🥬',name:'Lettuce',value:7,rarity:'common',color:'#4caf50'},
+  {id:'pepper',emoji:'🌶️',name:'Hot Pepper',value:28,rarity:'uncommon',color:'#d32f2f'},
+  {id:'mushroom',emoji:'🍄',name:'Mushroom',value:32,rarity:'rare',color:'#8d6e63'},
+  {id:'garlic',emoji:'🧄',name:'Garlic',value:19,rarity:'uncommon',color:'#f5f5dc'},
+  {id:'onion',emoji:'🧅',name:'Onion',value:13,rarity:'common',color:'#ff8f00'},
+  {id:'blueberry',emoji:'🫐',name:'Blueberry',value:55,rarity:'legendary',color:'#283593'},
+];
+
+// Protection items (disinfectant/health shields) - 15 seconds each
+const PROTECTION_ITEMS = [
+  {id:'soap',emoji:'🧼',name:'Soap Shield',protection:15,description:'Disinfectant protection for 15 seconds'},
+  {id:'sanitizer',emoji:'🧴',name:'Sanitizer Spray',protection:15,description:'Alcohol-based protection for 15 seconds'},
+  {id:'vitaminc',emoji:'🍊',name:'Vitamin C Boost',protection:15,description:'Immunity boost for 15 seconds'},
+  {id:'garlic',emoji:'🧄',name:'Garlic Defense',protection:15,description:'Natural antibiotic for 15 seconds'},
+  {id:'mask',emoji:'😷',name:'Health Mask',protection:15,description:'Full protection for 15 seconds'},
+];
+
+// ============ STATE ============
+let state = {
+  level:1, coins:0, score:0, health:5, maxHealth:5,
+  collection:{},
+  multiplayer:false,
+  player:{x:1,y:1,dir:0,animFrame:0,animTimer:0,moving:false,invincible:0,protection:0,protectionItem:null},
+  player2:{x:1,y:1,dir:0,animFrame:0,animTimer:0,moving:false,invincible:0,protection:0,protectionItem:null},
+  camera:{x:0,y:0},
+  map:[], collectibles:[], enemies:[], particles:[], fireflies:[],
+  exitPortal:null, keys:{},
+  gameState:'title', discovered:[], messageCallback:null,
+  gameStarted:false, enemyChasing:false,
+  // Secret developer cheats - hidden features
+  secretCheats:{godMode:false,superSpeed:false,revealAll:false,cheatedCoins:0,cheatedScore:0},
+  cheatBuffer:''
+};
+
+// ============ MULTIPLAYER CO-OP MODE ============
+function toggleMultiplayer() {
+  state.multiplayer = !state.multiplayer;
+  const titleBtn = document.getElementById('title-mode-btn');
+  const iconEl = document.getElementById('mode-stat-icon');
+  const textEl = document.getElementById('mode-stat-text');
+  const hintEl = document.getElementById('controls-hint');
+  const dpad2El = document.getElementById('dpad2');
+  const actionBtnEl = document.getElementById('action-btn');
+
+  if (state.multiplayer) {
+    if (titleBtn) titleBtn.innerHTML = '👥 Mode: 2-Player Co-op Mode';
+    if (iconEl) iconEl.textContent = '👥';
+    if (textEl) textEl.textContent = '2P Co-op';
+    if (hintEl) hintEl.textContent = 'P1: WASD/D-Pad Left | P2: Arrows/D-Pad Right | SPACE = Confirm';
+    if (dpad2El && isMobile) {
+      dpad2El.style.display = 'block';
+      if (actionBtnEl) {
+        actionBtnEl.style.left = '50%';
+        actionBtnEl.style.right = 'auto';
+        actionBtnEl.style.transform = 'translateX(-50%)';
+      }
+    }
+    if (state.player2 && state.player) {
+      state.player2.x = state.player.x;
+      state.player2.y = state.player.y;
+      state.player2.invincible = 30;
+    }
+    showMessage('👥 2-PLAYER CO-OP MODE ACTIVATED!', 'Magkasama na kayo ni P2 sa Labyrinth!\n\n🧑‍🌾 Player 1: WASD keys (o Left D-Pad sa CP)\n👩‍🌾 Player 2: Arrow keys (o Right D-Pad sa CP)\n\nIpunin ang pananim kasama ang partner mo!', 'Simulan! / Let\'s Go!');
+  } else {
+    if (titleBtn) titleBtn.innerHTML = '👤 Mode: 1 Player Mode';
+    if (iconEl) iconEl.textContent = '👤';
+    if (textEl) textEl.textContent = '1P';
+    if (hintEl) hintEl.textContent = 'WASD/↑←↓→ = Move | SPACE = Confirm | ? = Guide';
+    if (dpad2El) dpad2El.style.display = 'none';
+    if (actionBtnEl) {
+      actionBtnEl.style.left = '';
+      actionBtnEl.style.right = '';
+      actionBtnEl.style.transform = '';
+    }
+    showMessage('👤 1-PLAYER MODE ACTIVATED!', 'Bumalik sa Solo Adventure (1 Player).', 'Ayos! / OK');
+  }
+}
+
+// ============ START ============
+function startGame() {
+  document.getElementById('title-screen').style.display = 'none';
+  document.getElementById('name-screen').style.display = 'flex';
+
+  const p2Container = document.getElementById('player2-name-container');
+  const mobileGuide = document.getElementById('mobile-2p-guide');
+  const nameTitle = document.getElementById('name-screen-title');
+  const p1Input = document.getElementById('player-name-input');
+
+  if (state.multiplayer) {
+    if (nameTitle) nameTitle.innerHTML = "Isulat ang Pangalan ng 2 Player<br><span style='font-size:0.7em; color:#c9a0ff;'>Enter Player 1 & Player 2 Names</span>";
+    if (p1Input) p1Input.placeholder = "🧑‍🌾 Player 1 Name (e.g. Christine)";
+    if (p2Container) p2Container.style.display = 'block';
+    if (mobileGuide) mobileGuide.style.display = 'block';
+  } else {
+    if (nameTitle) nameTitle.innerHTML = "Isulat ang Imong Pangalan<br><span style='font-size:0.7em; color:#c9a0ff;'>Enter Your Name</span>";
+    if (p1Input) p1Input.placeholder = "Pangalan / Name";
+    if (p2Container) p2Container.style.display = 'none';
+    if (mobileGuide) mobileGuide.style.display = 'none';
+  }
+  if (p1Input) p1Input.focus();
+}
+
+function startGameWithName() {
+  let nameInput = document.getElementById('player-name-input');
+  let p2Input = document.getElementById('player2-name-input');
+
+  let playerName = (nameInput && nameInput.value.trim()) || 'Farmer';
+  let player2Name = (p2Input && p2Input.value.trim()) || 'Partner';
+
+  state.playerName = playerName;
+  state.player2Name = player2Name;
+
+  if (state.multiplayer) {
+    document.getElementById('player-display').textContent = `${playerName} & ${player2Name}`;
+  } else {
+    document.getElementById('player-display').textContent = playerName;
+  }
+
+  // Hide name screen and start game
+  document.getElementById('name-screen').style.display = 'none';
+  document.getElementById('game-ui').style.display = 'flex';
+  state.gameState = 'playing';
+  state.gameStarted = true;
+  initAudio();
+  setupLevel(1);
+}
+
+// Allow Enter key to submit names
+document.addEventListener('DOMContentLoaded', function() {
+  let nameInput = document.getElementById('player-name-input');
+  let name2Input = document.getElementById('player2-name-input');
+  if (nameInput) {
+    nameInput.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') startGameWithName();
+    });
+  }
+  if (name2Input) {
+    name2Input.addEventListener('keypress', function(e) {
+      if (e.key === 'Enter') startGameWithName();
+    });
+  }
+});
+
+function showWinScreen() {
+  document.getElementById('game-ui').style.display='none';
+  stopCalmMusic(); stopChaseMusic();
+  let ws=document.getElementById('win-screen'); ws.classList.add('active'); ws.style.display='flex';
+  document.getElementById('win-score').textContent=state.score;
+  document.getElementById('win-coins').textContent=state.coins;
+  document.getElementById('win-floors').textContent=state.level-1;
+  document.getElementById('win-types').textContent=Object.keys(state.collection).length;
+  
+  // Update player name in victory screen
+  let playerName = state.playerName || 'Farmer';
+  document.getElementById('win-name-text').textContent=playerName;
+  document.getElementById('win-farmer-name').textContent=playerName;
+  document.getElementById('win-congrats-name').textContent=playerName;
+  
+  spawnConfetti();
+  playSFX('levelup');
+  setTimeout(()=>{speak('Congratulations ' + playerName + '! You are the champion of Harvest Quest! You have cleared all five floors and collected the rarest fruits and vegetables! You are a true farming legend!',null);},800);
+}
+
+function spawnConfetti() {
+  const colors=['#e74c3c','#f1c40f','#2ecc71','#3498db','#9b59b6','#e67e22','#1abc9c','#ff69b4'];
+  const emojis=['🍓','🍎','🥕','🌽','🍅','🥦','🍇','🍉','🍑','🍋','🍒','🍍','🥑','🥭','⭐'];
+  for(let i=0;i<60;i++){
+    let p=document.createElement('div'); p.className='confetti-piece';
+    if(Math.random()>0.5){p.textContent=emojis[Math.floor(Math.random()*emojis.length)];p.style.fontSize=(14+Math.random()*16)+'px';p.style.background='none';}
+    else{p.style.background=colors[Math.floor(Math.random()*colors.length)];p.style.borderRadius=Math.random()>0.5?'50%':'2px';p.style.width=(6+Math.random()*10)+'px';p.style.height=(6+Math.random()*10)+'px';}
+    p.style.left=Math.random()*100+'vw'; p.style.animationDuration=(2+Math.random()*3)+'s'; p.style.animationDelay=Math.random()*2+'s';
+    document.body.appendChild(p); setTimeout(()=>p.remove(),6000);
+  }
+}
+
+function playAgain() {
+  document.getElementById('win-screen').style.display='none'; document.getElementById('win-screen').classList.remove('active');
+  state.coins=0;state.score=0;state.health=5;state.maxHealth=5;state.collection={};state.level=1;
+  state.secretCheats={godMode:false,superSpeed:false,revealAll:false,cheatedCoins:0,cheatedScore:0};
+  document.getElementById('game-ui').style.display='flex'; state.gameState='playing';
+  setupLevel(1);
+}
+
+function toggleHelp() {
+  if (state.gameState !== 'playing') return;
+  if (state.multiplayer) {
+    showMessage(
+      '👥 2-Player Co-op Guide (Mobile & PC)',
+      '🇵🇭 PAANO MAG-CONNECT SA CELLPHONE (CP):\n1. Shared Screen (1 CP): I-landscape ang phone. P1 sa Left D-Pad, P2 sa Right D-Pad.\n2. 2 CP / Devices: I-send ang link/file sa Messenger/Hotspot ng kalaro o mag-screen share sa TV!\n\n🖥️ SA PC: P1 = WASD | P2 = Arrow Keys\n🎯 Ipunin ang pananim para mabuksan ang portal!',
+      'Ayos! / OK!'
+    );
+  } else {
+    showMessage(
+      '📖 Gabay / Guide (1 Player)',
+      '🇵🇭 Ipunin ang lahat ng produce para buhayin ang portal!\nIwasan ang mga kalaban — hahabulin ka nila kapag malapit!\n\n🇬🇧 Collect all produce to activate the portal!\nAvoid enemies — they chase when close!\n\n💡 Tip: I-click ang "👤 1P" sa top bar para mag-switch sa 2P Co-op Mode!',
+      'OK! / Sige!'
+    );
+  }
+}
+
+// ============ MAP ============
+function generateMaze(w,h) {
+  let m=[];for(let y=0;y<h;y++){m[y]=[];for(let x=0;x<w;x++)m[y][x]=1;}
+  function carve(cx,cy){
+    m[cy][cx]=0;const dirs=[[0,-2],[0,2],[-2,0],[2,0]];shuffle(dirs);
+    for(let[dx,dy]of dirs){let nx=cx+dx,ny=cy+dy;if(nx>0&&nx<w-1&&ny>0&&ny<h-1&&m[ny][nx]===1){m[cy+dy/2][cx+dx/2]=0;carve(nx,ny);}}
+  }
+  carve(1,1);
+  let extra=Math.floor(w*h*0.05);
+  for(let i=0;i<extra;i++){let x=Math.floor(Math.random()*(w-2))+1,y=Math.floor(Math.random()*(h-2))+1;if(m[y][x]===1){let a=0;if(m[y-1]&&m[y-1][x]===0)a++;if(m[y+1]&&m[y+1][x]===0)a++;if(m[y][x-1]===0)a++;if(m[y][x+1]===0)a++;if(a>=2)m[y][x]=0;}}
+  let rooms=2+Math.floor(state.level/2);
+  for(let r=0;r<rooms;r++){let rw=3+Math.floor(Math.random()*3),rh=3+Math.floor(Math.random()*3),rx=2+Math.floor(Math.random()*(w-rw-4)),ry=2+Math.floor(Math.random()*(h-rh-4));for(let dy=0;dy<rh;dy++)for(let dx=0;dx<rw;dx++)if(ry+dy>0&&ry+dy<h-1&&rx+dx>0&&rx+dx<w-1)m[ry+dy][rx+dx]=0;}
+  m[1][1]=0;m[1][2]=0;m[2][1]=0;return m;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}}
+
+// ============ LEVEL SETUP ============
+function setupLevel(levelNum) {
+  state.level=levelNum;
+  if(levelNum>MAX_FLOOR){showWinScreen();return;}
+  if(levelNum>=2&&LEVEL_THEMES[levelNum]){playLevelTransition(levelNum,()=>actuallySetupLevel(levelNum));}
+  else actuallySetupLevel(levelNum);
+}
+
+function actuallySetupLevel(levelNum) {
+  let w=37+Math.min(levelNum*4,24), h=27+Math.min(levelNum*4,18);
+  if(w%2===0)w++;if(h%2===0)h++;
+  state.map=generateMaze(w,h);
+  state.collectibles=[];state.enemies=[];state.particles=[];state.fireflies=[];
+  state.discovered=Array.from({length:h},()=>Array(w).fill(false));
+  state.player.x=1;state.player.y=1;state.player.invincible=0;
+  if(state.player2) { state.player2.x=1; state.player2.y=1; state.player2.invincible=0; }
+  state.camera.x=state.player.x-Math.floor(VIEWPORT_TILES_X/2);
+  state.camera.y=state.player.y-Math.floor(VIEWPORT_TILES_Y/2);
+  state.enemyChasing=false;
+
+  let numFF=15+levelNum*5;
+  for(let i=0;i<numFF;i++) state.fireflies.push({x:Math.random()*w*TILE,y:Math.random()*h*TILE,vx:(Math.random()-0.5)*0.3,vy:(Math.random()-0.5)*0.3,phase:Math.random()*Math.PI*2,size:1+Math.random()*2});
+
+  let openTiles=[];
+  for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++) if(state.map[y][x]===0&&!(x===1&&y===1)) openTiles.push({x,y});
+  shuffle(openTiles);
+  let numC=18+levelNum*6; numC=Math.min(numC,openTiles.length-15);
+  let avail=PRODUCE.filter(p=>{if(levelNum<=2)return p.rarity==='common'||p.rarity==='uncommon';if(levelNum<=4)return p.rarity!=='legendary';return true;});
+  for(let i=0;i<numC&&i<openTiles.length;i++){let t=openTiles[i];let pr=avail[Math.floor(Math.random()*avail.length)];state.collectibles.push({x:t.x,y:t.y,produce:pr,bobTimer:Math.random()*Math.PI*2,collected:false});}
+  let lvlE=LEVEL_ENEMIES[levelNum]||LEVEL_ENEMIES[5];
+  let numE=Math.min(lvlE.count,openTiles.length-numC-15);
+  let eStart=numC;
+  for(let i=0;i<numE&&(eStart+i)<openTiles.length;i++){let t=openTiles[eStart+i];let et=lvlE.types[Math.floor(Math.random()*lvlE.types.length)];state.enemies.push({x:t.x,y:t.y,startX:t.x,startY:t.y,emoji:et.emoji,name:et.name,speed:et.speed,chaseRange:et.range,damage:et.damage||1,moveTimer:0,dir:Math.floor(Math.random()*4),chasing:false,alertTimer:0});}
+  let exitT=openTiles[openTiles.length-1];
+  state.exitPortal={x:exitT.x,y:exitT.y,active:false,animTimer:0};
+  let healC=2+Math.floor(Math.random()*2);
+  for(let i=0;i<healC;i++){let idx=numC+numE+i+5;if(idx<openTiles.length){let t=openTiles[idx];state.collectibles.push({x:t.x,y:t.y,produce:{id:'heart',emoji:'💖',name:'Heart Fruit',value:0,rarity:'special',color:'#ff69b4',heal:true},bobTimer:Math.random()*Math.PI*2,collected:false});}}
+  
+  // Spawn protection items (disinfectant/health shields)
+  let protC=2+Math.floor(levelNum/2);
+  for(let i=0;i<protC;i++){
+    let idx=numC+numE+healC+i+5;
+    if(idx<openTiles.length){
+      let t=openTiles[idx];
+      let pi=PROTECTION_ITEMS[Math.floor(Math.random()*PROTECTION_ITEMS.length)];
+      state.collectibles.push({x:t.x,y:t.y,produce:{id:pi.id,emoji:pi.emoji,name:pi.name,value:20,rarity:'protection',color:'#00bcd4',protectionTime:pi.protection*60},bobTimer:Math.random()*Math.PI*2,collected:false});
+    }
+  }
+
+  // Spawn gold coins inside labyrinth
+  let coinC = 8 + levelNum * 3;
+  for(let i=0;i<coinC;i++){
+    let idx=numC+numE+healC+protC+i+10;
+    if(idx<openTiles.length){
+      let t=openTiles[idx];
+      let isBag=Math.random()<0.3;
+      state.collectibles.push({
+        x:t.x, y:t.y,
+        produce:{
+          id:isBag?'coinbag':'coin',
+          emoji:isBag?'💰':'🪙',
+          name:isBag?'Treasure Bag':'Gold Coin',
+          value:isBag?30:15,
+          rarity:'coin',
+          color:'#ffd700',
+          isCoin:true
+        },
+        bobTimer:Math.random()*Math.PI*2,
+        collected:false
+      });
+    }
+  }
+  
+  document.getElementById('floor-num').textContent=levelNum;
+  document.getElementById('level-num').textContent=levelNum;
+  updateCollectionUI();updateStatsUI();
+  let floorNames=['','🌱 Madaling Simula / Easy Beginning','🌿 Lumalim na Labyrinth / Deeper Maze','🌳 Gubat ng Panganib / Forest of Danger','🌙 Gabi ng Labyrinth / Labyrinth Night','🔥 Huling Hamon / Final Challenge'];
+  let eNames=lvlE.types.map(t=>t.emoji+' '+t.name).join(' & ');
+  showMessage(`🌿 Floor ${levelNum}`,`${floorNames[levelNum]}\n\n⚠️ Mga kalaban / Enemies:\n${eNames}\n\nChase Range: ${lvlE.types[0].range} tiles\nSpeed: ${lvlE.types[0].speed<15?'⚡ Mabilis!':lvlE.types[0].speed<22?'🐆 Medium-Fast':'🐢 Mabagal/Slow'}\n\n🎯 Kunin ang lahat ng produce!\nCollect all produce!`,`Simulan! / Let's Go!`);
+}
+
+// ============ INPUT ============
+document.addEventListener('keydown',e=>{state.keys[e.key]=true;if(e.key===' '||e.key==='Enter'){e.preventDefault();if(state.gameState==='message')closeMessage();}if(e.key==='?'&&state.gameStarted)toggleHelp();
+
+// Hidden developer cheat system - special key sequences
+if(state.gameStarted&&state.gameState==='playing'){
+  state.cheatBuffer+=(e.key||'').toUpperCase();
+  if(state.cheatBuffer.length>20)state.cheatBuffer=state.cheatBuffer.slice(-20);
+  
+  // Secret cheat codes - only developer knows
+  if(state.cheatBuffer.includes('UPUPDOWN')){activateCheat('god');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('GOD')){activateCheat('god');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('HP')||state.cheatBuffer.includes('HEALTH')){activateCheat('health');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('POWER')||state.cheatBuffer.includes('SHIELD')){activateCheat('power');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('FAST')||state.cheatBuffer.includes('SPEED')){activateCheat('speed');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('WIN')||state.cheatBuffer.includes('SKIP')){activateCheat('win');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('COINS')||state.cheatBuffer.includes('MONEY')){activateCheat('coins');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('SHOW')||state.cheatBuffer.includes('REVEAL')){activateCheat('reveal');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('ALL')||state.cheatBuffer.includes('ITEMS')){activateCheat('allitems');state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('DEV')){showDevInfo();state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('2P')||state.cheatBuffer.includes('MULTI')||state.cheatBuffer.includes('COOP')||state.cheatBuffer.includes('DUAL')){toggleMultiplayer();state.cheatBuffer='';}
+  else if(state.cheatBuffer.includes('RESET')||state.cheatBuffer.includes('DATI')||state.cheatBuffer.includes('NORMAL')||state.cheatBuffer.includes('NOCHEAT')||state.cheatBuffer.includes('OFF')){deactivateAllCheats();state.cheatBuffer='';}
+}
+if ((e.key === '`' || e.key === '~' || e.key === '\\') && state.gameStarted) {
+  e.preventDefault();
+  toggleCheatModal();
+}
+});
+
+// Hidden cheat activation functions & CP / Mobile Cheat Menu
+function openCheatModal() {
+  const modal = document.getElementById('cheat-modal');
+  if (modal) {
+    modal.style.display = 'block';
+    state.gameState = 'message';
+    playSFX('portal');
+  }
+}
+
+function closeCheatModal() {
+  const modal = document.getElementById('cheat-modal');
+  if (modal) {
+    modal.style.display = 'none';
+    if (state.gameState === 'message') state.gameState = 'playing';
+  }
+}
+
+function toggleCheatModal() {
+  const modal = document.getElementById('cheat-modal');
+  if (modal && modal.style.display === 'block') {
+    closeCheatModal();
+  } else {
+    openCheatModal();
+  }
+}
+
+function applyCheatInput() {
+  const inputEl = document.getElementById('cheat-input');
+  if (!inputEl) return;
+  const code = (inputEl.value || '').trim().toUpperCase();
+  if (!code) return;
+  inputEl.value = '';
+  closeCheatModal();
+
+  if (code === 'HP' || code === 'HEALTH' || code === 'BUHAY' || code === 'HEAL') {
+    activateCheat('health');
+  } else if (code === 'GOD' || code === 'UPUPDOWN' || code === 'INVINCIBLE' || code === 'GODMODE') {
+    activateCheat('god');
+  } else if (code === 'POWER' || code === 'SHIELD' || code === 'PROTECTION') {
+    activateCheat('power');
+  } else if (code === 'FAST' || code === 'SPEED' || code === 'BILIS' || code === 'SUPERSPEED') {
+    activateCheat('speed');
+  } else if (code === 'COINS' || code === 'MONEY' || code === 'PERA' || code === 'BARYA' || code === 'SCORE') {
+    activateCheat('coins');
+  } else if (code === 'SHOW' || code === 'REVEAL' || code === 'MAP' || code === 'KALABAN') {
+    activateCheat('reveal');
+  } else if (code === 'ALL' || code === 'ALLITEMS' || code === 'ITEMS' || code === 'COLLECT') {
+    activateCheat('allitems');
+  } else if (code === 'WIN' || code === 'SKIP' || code === 'NEXT' || code === 'PANALO') {
+    activateCheat('win');
+  } else if (code === 'DEV' || code === 'DEVELOPER' || code === 'OWNER' || code === 'CHRISTINE') {
+    showDevInfo();
+  } else if (code === '2P' || code === 'MULTI' || code === 'COOP' || code === 'DUAL' || code === 'MULTIPLAYER') {
+    toggleMultiplayer();
+  } else if (code === 'RESET' || code === 'OFF' || code === 'NORMAL' || code === 'DATI' || code === 'NOCHEAT' || code === 'NONE') {
+    deactivateAllCheats();
+  } else {
+    showMessage('❌ UNKNOWN CHEAT CODE', `Ang code na "${code}" ay hindi kilala!\n\nSubukan ang: HP, GOD, COINS, POWER, FAST, WIN, SHOW, ALL, RESET`, 'OK');
+  }
+}
+
+function activateCheat(type) {
+  closeCheatModal();
+  if (type === 'god') {
+    state.secretCheats.godMode = true;
+    state.player.invincible = 999999;
+    state.player.protection = 999999;
+    updateProtectionDisplay();
+    updateStatsUI();
+    spawnParticles(state.player.x, state.player.y, '#ffd700', 25);
+    playSFX('powerup');
+    showMessage('🔱 GOD MODE ACTIVATED!', 'Walang kamatayan! (Invincible)\nInfinite Protection & Shield enabled!\n\nIkaw ay hindi na pwedeng masaktan ng kalaban!', 'Ayos! / Thanks!');
+  }
+  else if (type === 'health') {
+    state.maxHealth = 5;
+    let added = Math.max(0, 5 - state.health);
+    state.health = 5;
+    updateStatsUI();
+    spawnParticles(state.player.x, state.player.y, '#2ecc71', 25);
+    playSFX('heal');
+    showMessage('💚 HP CHEAT ACTIVATED!', `Full Health Restored (5/5)!\n\nNadagdagan ng +${added} ang iyong buhay hanggang sa maximum na 5/5! Hindi na lalampas sa 5 ang maximum health.`, 'Ayos! / Thanks!');
+  }
+  else if (type === 'power') {
+    state.player.protection = 999999;
+    updateProtectionDisplay();
+    updateStatsUI();
+    spawnParticles(state.player.x, state.player.y, '#00bcd4', 25);
+    playSFX('powerup');
+    showMessage('🛡️ SHIELD CHEAT ACTIVATED!', 'Infinite Protection Shield!\n\nWalang katapusang proteksyon laban sa kalaban!', 'Ayos! / Thanks!');
+  }
+  else if (type === 'speed') {
+    state.secretCheats.superSpeed = true;
+    updateProtectionDisplay();
+    updateStatsUI();
+    spawnParticles(state.player.x, state.player.y, '#f39c12', 25);
+    playSFX('powerup');
+    showMessage('⚡ SUPER SPEED ACTIVATED!', 'Super bilis na pagtakbo ng character enabled!', 'Ayos! / Thanks!');
+  }
+  else if (type === 'win') {
+    playSFX('portal');
+    levelComplete();
+  }
+  else if (type === 'coins') {
+    state.coins += 1000;
+    state.score += 1000;
+    state.secretCheats.cheatedCoins = (state.secretCheats.cheatedCoins || 0) + 1000;
+    state.secretCheats.cheatedScore = (state.secretCheats.cheatedScore || 0) + 1000;
+    updateStatsUI();
+    spawnParticles(state.player.x, state.player.y, '#ffd700', 25);
+    playSFX('coin');
+    showMessage('💰 COINS CHEAT ACTIVATED!', '+1,000 Coins at Score ang naidagdag sa iyo!', 'Ayos! / Thanks!');
+  }
+  else if (type === 'reveal') {
+    state.secretCheats.revealAll = true;
+    updateProtectionDisplay();
+    updateStatsUI();
+    playSFX('powerup');
+    showMessage('👁️ REVEAL CHEAT ACTIVATED!', 'Ipinapakita na ang lahat ng kalaban sa minimap!', 'Ayos! / Thanks!');
+  }
+  else if (type === 'allitems') {
+    state.collectibles.forEach(c => {
+      if (!c.collected) {
+        c.collected = true;
+        c.collectedByCheat = true;
+        if (!c.produce.heal && !c.produce.protectionTime) {
+          state.coins += c.produce.value;
+          state.score += c.produce.value;
+          state.secretCheats.cheatedCoins = (state.secretCheats.cheatedCoins || 0) + c.produce.value;
+          state.secretCheats.cheatedScore = (state.secretCheats.cheatedScore || 0) + c.produce.value;
+          if (!state.collection[c.produce.id]) {
+            state.collection[c.produce.id] = { count: 0, produce: c.produce };
+          }
+          state.collection[c.produce.id].count++;
+        }
+      }
+    });
+    checkAllCollected();
+    updateStatsUI();
+    updateCollectionUI();
+    spawnParticles(state.player.x, state.player.y, '#9b59b6', 25);
+    playSFX('pickup');
+    showMessage('🎒 ALL ITEMS COLLECTED!', 'Nakuha na ang lahat ng pananim sa floor na ito!\n\nBukas na ang exit portal!', 'Ayos! / Thanks!');
+  }
+}
+
+function deactivateAllCheats() {
+  closeCheatModal();
+
+  // 1. Reset all secret flags
+  state.secretCheats.godMode = false;
+  state.secretCheats.superSpeed = false;
+  state.secretCheats.revealAll = false;
+
+  // 2. Reset protection and invincibility
+  state.player.protection = 0;
+  state.player.invincible = 0;
+
+  // 3. Reset Max Health and Health back to default normal (5)
+  if (state.maxHealth > 5) {
+    state.maxHealth = 5;
+  }
+  state.health = Math.min(state.health, state.maxHealth);
+
+  // 4. Undo any Coins & Score added via cheat
+  if (state.secretCheats.cheatedCoins > 0) {
+    state.coins = Math.max(0, state.coins - state.secretCheats.cheatedCoins);
+    state.secretCheats.cheatedCoins = 0;
+  }
+  if (state.secretCheats.cheatedScore > 0) {
+    state.score = Math.max(0, state.score - state.secretCheats.cheatedScore);
+    state.secretCheats.cheatedScore = 0;
+  }
+
+  // 5. Restore any items on current floor that were collected by cheat
+  let anyRestored = false;
+  if (state.collectibles && state.collectibles.length) {
+    state.collectibles.forEach(c => {
+      if (c.collectedByCheat) {
+        c.collected = false;
+        c.collectedByCheat = false;
+        anyRestored = true;
+        if (!c.produce.heal && !c.produce.protectionTime) {
+          if (state.collection[c.produce.id]) {
+            state.collection[c.produce.id].count = Math.max(0, state.collection[c.produce.id].count - 1);
+            if (state.collection[c.produce.id].count === 0) {
+              delete state.collection[c.produce.id];
+            }
+          }
+        }
+      }
+    });
+    if (anyRestored && state.exitPortal) {
+      state.exitPortal.active = false;
+    }
+  }
+
+  // 6. Update all UI displays so screen looks completely normal
+  updateProtectionDisplay();
+  updateStatsUI();
+  updateCollectionUI();
+  playSFX('defeat');
+
+  // 7. Show confirmation that everything returned to normal
+  showMessage(
+    '✅ BABALIK SA DATI (RESET)',
+    'Ang laro ay bumalik na sa normal na estado!\n\nWalang cheat na natira — parang walang nangyaring cheat (no cheat happened)!',
+    'Ayos! / OK'
+  );
+}
+
+function showDevInfo() {
+  closeCheatModal();
+  showMessage('👨‍💻 Developer Mode','Harvest Quest v1.0\nby Christine Jean Fernandez\nSection: Nonol | Grade 12\nStrand: TVL-ICT (Programmer)','Close');
+}
+
+// Secret tap shortcut on mobile & desktop (ONLY heart / health display click shows cheat list!)
+window.addEventListener('DOMContentLoaded', () => {
+  const healthEl = document.getElementById('health');
+  if (healthEl && healthEl.parentElement) {
+    healthEl.parentElement.addEventListener('click', openCheatModal);
+  }
+  const cheatInputEl = document.getElementById('cheat-input');
+  if (cheatInputEl) {
+    cheatInputEl.addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyCheatInput();
+      }
+    });
+  }
+});
+document.addEventListener('keyup',e=>{state.keys[e.key]=false;});
+
+// ============ TOUCH CONTROLS ============
+let isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+
+// D-pad touch handlers
+document.querySelectorAll('.dpad-btn').forEach(btn => {
+  const dir = btn.dataset.dir;
+  const keyMap = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
+
+  function startMove(e) {
+    e.preventDefault();
+    state.keys[keyMap[dir]] = true;
+    btn.classList.add('pressed');
+  }
+  function stopMove(e) {
+    e.preventDefault();
+    state.keys[keyMap[dir]] = false;
+    btn.classList.remove('pressed');
+  }
+
+  btn.addEventListener('touchstart', startMove, { passive: false });
+  btn.addEventListener('touchend', stopMove, { passive: false });
+  btn.addEventListener('touchcancel', stopMove, { passive: false });
+  // Mouse fallback for testing
+  btn.addEventListener('mousedown', startMove);
+  btn.addEventListener('mouseup', stopMove);
+  btn.addEventListener('mouseleave', stopMove);
+});
+
+// Action button (confirms messages)
+const actionBtn = document.getElementById('action-btn');
+actionBtn.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (state.gameState === 'message') closeMessage();
+}, { passive: false });
+actionBtn.addEventListener('click', () => {
+  if (state.gameState === 'message') closeMessage();
+});
+
+// Swipe detection on game canvas
+let touchStartX = 0, touchStartY = 0, touchStartTime = 0;
+const gameContainer = document.getElementById('game-container');
+
+gameContainer.addEventListener('touchstart', e => {
+  if (e.target.closest('#dpad') || e.target.closest('#action-btn') || e.target.closest('#sidebar') || e.target.closest('#minimap') || e.target.closest('#help-btn') || e.target.closest('#music-btn') || e.target.closest('#cheat-btn') || e.target.closest('#cheat-modal')) return;
+  const touch = e.touches[0];
+  touchStartX = touch.clientX;
+  touchStartY = touch.clientY;
+  touchStartTime = Date.now();
+}, { passive: true });
+
+gameContainer.addEventListener('touchend', e => {
+  if (e.target.closest('#dpad') || e.target.closest('#action-btn') || e.target.closest('#sidebar') || e.target.closest('#minimap') || e.target.closest('#help-btn') || e.target.closest('#music-btn') || e.target.closest('#cheat-btn') || e.target.closest('#cheat-modal')) return;
+  if (state.gameState === 'message') { closeMessage(); return; }
+
+  const touch = e.changedTouches[0];
+  const dx = touch.clientX - touchStartX;
+  const dy = touch.clientY - touchStartY;
+  const dt = Date.now() - touchStartTime;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+
+  // Only register quick swipes
+  if (dist > 30 && dt < 500) {
+    if (Math.abs(dx) > Math.abs(dy)) {
+      // Horizontal swipe
+      state.keys[dx > 0 ? 'ArrowRight' : 'ArrowLeft'] = true;
+      setTimeout(() => { state.keys[dx > 0 ? 'ArrowRight' : 'ArrowLeft'] = false; }, 200);
+    } else {
+      // Vertical swipe
+      state.keys[dy > 0 ? 'ArrowDown' : 'ArrowUp'] = true;
+      setTimeout(() => { state.keys[dy > 0 ? 'ArrowDown' : 'ArrowUp'] = false; }, 200);
+    }
+  }
+}, { passive: true });
+
+// Prevent default touch behaviors on game area to avoid scrolling
+gameContainer.addEventListener('touchmove', e => {
+  if (!e.target.closest('#sidebar')) e.preventDefault();
+}, { passive: false });
+
+// ============ MOVEMENT (1P / 2P CO-OP) ============
+let moveTimer=0, moveTimer2=0;
+function updatePlayer(){
+  if(state.gameState!=='playing')return;
+  const MOVE_DELAY=state.secretCheats.superSpeed?3:7;
+
+  // Player 1 Movement
+  let dx=0,dy=0;
+  if (state.multiplayer) {
+    // In 2P Co-op Mode: P1 uses WASD keys or Left D-Pad
+    if(state.keys['w']||state.keys['W']||state.keys['p1_up']){dy=-1;state.player.dir=0;}
+    if(state.keys['s']||state.keys['S']||state.keys['p1_down']){dy=1;state.player.dir=2;}
+    if(state.keys['a']||state.keys['A']||state.keys['p1_left']){dx=-1;state.player.dir=3;}
+    if(state.keys['d']||state.keys['D']||state.keys['p1_right']){dx=1;state.player.dir=1;}
+  } else {
+    // In 1P Mode: uses WASD, Arrow keys, or D-Pad
+    if(state.keys['ArrowUp']||state.keys['w']||state.keys['W']||state.keys['p1_up']){dy=-1;state.player.dir=0;}
+    if(state.keys['ArrowDown']||state.keys['s']||state.keys['S']||state.keys['p1_down']){dy=1;state.player.dir=2;}
+    if(state.keys['ArrowLeft']||state.keys['a']||state.keys['A']||state.keys['p1_left']){dx=-1;state.player.dir=3;}
+    if(state.keys['ArrowRight']||state.keys['d']||state.keys['D']||state.keys['p1_right']){dx=1;state.player.dir=1;}
+  }
+  state.player.moving=(dx!==0||dy!==0);
+  if(state.player.moving){
+    moveTimer++;
+    if(moveTimer>=MOVE_DELAY){
+      moveTimer=0;
+      let nx=state.player.x+dx,ny=state.player.y+dy;
+      if(canMove(nx,ny)){
+        state.player.x=nx;state.player.y=ny;
+        checkCollectibles();checkEnemies();checkPortal();
+      }
+    }
+  } else moveTimer=MOVE_DELAY-1;
+  if(state.player.moving){
+    state.player.animTimer++;
+    if(state.player.animTimer>=5){state.player.animTimer=0;state.player.animFrame=(state.player.animFrame+1)%4;}
+  } else {state.player.animFrame=0;state.player.animTimer=0;}
+  if(state.player.invincible>0)state.player.invincible--;
+  if(state.player.protection>0)state.player.protection--;
+
+  // Player 2 Movement (when 2P Co-op is active)
+  if(state.multiplayer && state.player2){
+    let dx2=0,dy2=0;
+    if(state.keys['ArrowUp']||state.keys['p2_up']){dy2=-1;state.player2.dir=0;}
+    if(state.keys['ArrowDown']||state.keys['p2_down']){dy2=1;state.player2.dir=2;}
+    if(state.keys['ArrowLeft']||state.keys['p2_left']){dx2=-1;state.player2.dir=3;}
+    if(state.keys['ArrowRight']||state.keys['p2_right']){dx2=1;state.player2.dir=1;}
+    state.player2.moving=(dx2!==0||dy2!==0);
+    if(state.player2.moving){
+      moveTimer2++;
+      if(moveTimer2>=MOVE_DELAY){
+        moveTimer2=0;
+        let nx2=state.player2.x+dx2,ny2=state.player2.y+dy2;
+        if(canMove(nx2,ny2)){
+          state.player2.x=nx2;state.player2.y=ny2;
+          checkCollectibles();checkEnemies();checkPortal();
+        }
+      }
+    } else moveTimer2=MOVE_DELAY-1;
+    if(state.player2.moving){
+      state.player2.animTimer++;
+      if(state.player2.animTimer>=5){state.player2.animTimer=0;state.player2.animFrame=(state.player2.animFrame+1)%4;}
+    } else {state.player2.animFrame=0;state.player2.animTimer=0;}
+    if(state.player2.invincible>0)state.player2.invincible--;
+  }
+
+  // Camera follow P1 or midpoint of P1 & P2
+  let targetX = state.player.x, targetY = state.player.y;
+  if(state.multiplayer && state.player2){
+    targetX = Math.floor((state.player.x + state.player2.x) / 2);
+    targetY = Math.floor((state.player.y + state.player2.y) / 2);
+  }
+  let tcx=targetX-Math.floor(VIEWPORT_TILES_X/2),tcy=targetY-Math.floor(VIEWPORT_TILES_Y/2);
+  state.camera.x+=(tcx-state.camera.x)*0.15;state.camera.y+=(tcy-state.camera.y)*0.15;
+  state.camera.x=Math.max(0,Math.min(state.camera.x,state.map[0].length-VIEWPORT_TILES_X));
+  state.camera.y=Math.max(0,Math.min(state.camera.y,state.map.length-VIEWPORT_TILES_Y));
+  revealFog(state.player.x,state.player.y,5);
+  if(state.multiplayer && state.player2) revealFog(state.player2.x,state.player2.y,5);
+}
+function canMove(x,y){if(y<0||y>=state.map.length||x<0||x>=state.map[0].length)return false;return state.map[y][x]===0;}
+function revealFog(px,py,r){for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){let nx=px+dx,ny=py+dy;if(ny>=0&&ny<state.discovered.length&&nx>=0&&nx<state.discovered[0].length)if(Math.sqrt(dx*dx+dy*dy)<=r)state.discovered[ny][nx]=true;}}
+
+// ============ ENEMY AI (Chases Nearest Player) ============
+function distToPlayer(e){
+  let d1 = Math.abs(e.x-state.player.x)+Math.abs(e.y-state.player.y);
+  if(state.multiplayer && state.player2){
+    let d2 = Math.abs(e.x-state.player2.x)+Math.abs(e.y-state.player2.y);
+    return Math.min(d1, d2);
+  }
+  return d1;
+}
+function updateEnemies(){
+  if(state.gameState!=='playing')return;let anyChasing=false;
+  for(let e of state.enemies){
+    let dist=distToPlayer(e);
+    if(dist<=e.chaseRange){
+      e.chasing=true;e.alertTimer=60;anyChasing=true;e.moveTimer++;
+      if(e.moveTimer>=Math.max(5,Math.floor(e.speed/3))){
+        e.moveTimer=0;let bestDir=-1,bestDist=9999;let dirs=[[0,-1],[0,1],[-1,0],[1,0]];shuffle(dirs);
+        let targetX = state.player.x, targetY = state.player.y;
+        if(state.multiplayer && state.player2){
+          let d1 = Math.abs(e.x-state.player.x)+Math.abs(e.y-state.player.y);
+          let d2 = Math.abs(e.x-state.player2.x)+Math.abs(e.y-state.player2.y);
+          if(d2 < d1){ targetX = state.player2.x; targetY = state.player2.y; }
+        }
+        for(let i=0;i<dirs.length;i++){
+          let[ddx,ddy]=dirs[i];let nx=e.x+ddx,ny=e.y+ddy;
+          if(canMove(nx,ny)){
+            let nd=Math.abs(nx-targetX)+Math.abs(ny-targetY);
+            if(nd<bestDist){bestDist=nd;bestDir=i;}
+          }
+        }
+        if(bestDir>=0){e.x+=dirs[bestDir][0];e.y+=dirs[bestDir][1];}
+      }
+    }
+    else{
+      e.chasing=false;e.moveTimer++;
+      if(e.moveTimer>=e.speed){
+        e.moveTimer=0;let dirs=[[0,-1],[0,1],[-1,0],[1,0]];
+        if(Math.random()<0.3)e.dir=Math.floor(Math.random()*4);
+        let[ddx,ddy]=dirs[e.dir];let nx=e.x+ddx,ny=e.y+ddy;
+        if(canMove(nx,ny)){e.x=nx;e.y=ny;}else e.dir=Math.floor(Math.random()*4);
+      }
+    }
+    if(e.alertTimer>0)e.alertTimer--;
+  }
+  state.enemyChasing=anyChasing;document.getElementById('enemy-alert').style.display=anyChasing?'block':'none';
+  if(audioCtx && !musicMuted){
+    if(anyChasing && musicMode!=='chase') switchToChase();
+    else if(!anyChasing && musicMode!=='calm') switchToCalm();
+  }
+}
+
+// ============ COLLECTIBLES (1P / 2P CO-OP) ============
+function checkCollectibles(){
+  for(let c of state.collectibles){
+    let p1On = (c.x===state.player.x&&c.y===state.player.y);
+    let p2On = (state.multiplayer && state.player2 && c.x===state.player2.x&&c.y===state.player2.y);
+    if(!c.collected && (p1On || p2On)){
+      c.collected=true;
+      if(c.produce.heal){
+        state.health=Math.min(state.health+2,state.maxHealth);
+        spawnParticles(c.x,c.y,'#ff69b4',10);
+        playSFX('heal');
+      } else if(c.produce.protectionTime) {
+        state.player.protection=c.produce.protectionTime;
+        spawnParticles(c.x,c.y,'#00bcd4',15);
+        spawnParticles(c.x,c.y,'#ffffff',10);
+        playSFX('heal');
+        showMessage('🛡️ PROTECTION!','Nakuha mo ang '+c.produce.emoji+' '+c.produce.name+'!\nMay 15 seconds protection na ang team!\nKalaban defeated kapag sinagupa ka!','Salamat!');
+      } else if(c.produce.isCoin) {
+        state.coins+=c.produce.value;
+        state.score+=c.produce.value;
+        spawnParticles(c.x,c.y,'#ffd700',12);
+        playSFX('coin');
+      } else {
+        state.coins+=c.produce.value;
+        state.score+=c.produce.value;
+        if(!state.collection[c.produce.id])state.collection[c.produce.id]={count:0,produce:c.produce};
+        state.collection[c.produce.id].count++;
+        spawnParticles(c.x,c.y,c.produce.color,8);
+        playSFX('collect');
+      }
+      updateCollectionUI();
+      updateStatsUI();
+      checkAllCollected();
+    }
+  }
+}
+function checkAllCollected(){if(!state.collectibles.filter(c=>!c.collected&&!c.produce.heal&&!c.produce.isCoin).length)state.exitPortal.active=true;}
+function checkEnemies(){
+  for(let i=state.enemies.length-1;i>=0;i--){
+    let e=state.enemies[i];
+    let p1Hit = (e.x===state.player.x&&e.y===state.player.y && state.player.invincible<=0);
+    let p2Hit = (state.multiplayer && state.player2 && e.x===state.player2.x&&e.y===state.player2.y && state.player2.invincible<=0);
+    if(p1Hit || p2Hit){
+      if(state.secretCheats.godMode){
+        spawnParticles(e.x,e.y,'#ffd700',20);
+        playSFX('defeat');
+        state.enemies.splice(i,1);
+        state.score+=50;
+        updateStatsUI();
+        continue;
+      }
+      if(state.player.protection>0){
+        spawnParticles(e.x,e.y,'#00bcd4',15);
+        spawnParticles(e.x,e.y,'#ffffff',10);
+        playSFX('defeat');
+        state.enemies.splice(i,1);
+        state.score+=25;
+        state.coins+=10;
+        updateStatsUI();
+      } else {
+        state.health-=(e.damage||1);
+        if(p1Hit) state.player.invincible=60;
+        if(p2Hit && state.player2) state.player2.invincible=60;
+        spawnParticles(e.x,e.y,'#ff0000',12);
+        playSFX('hurt');
+        updateStatsUI();
+        if(state.health<=0)gameOver();
+      }
+    }
+  }
+}
+function checkPortal(){
+  let p=state.exitPortal;
+  let p1In = (p&&p.active&&p.x===state.player.x&&p.y===state.player.y);
+  let p2In = (state.multiplayer && state.player2 && p&&p.active&&p.x===state.player2.x&&p.y===state.player2.y);
+  if(p1In || p2In){playSFX('portal');levelComplete();}
+}
+function levelComplete(){
+  state.gameState='message';
+  let bonus=state.level*50;
+  state.coins+=bonus;
+  state.score+=bonus;
+  updateStatsUI();
+  playSFX('levelup');
+  let playerName = state.playerName || 'Farmer';
+  let rem=MAX_FLOOR-state.level;
+  
+  if(rem<=0){
+    showMessage(
+      '🏆 LAHAT CLEAR!',
+      `Nakumpleto mo ang Floor ${state.level}!\nBonus: +${bonus} coins!\n\n🎉 PANALO KA, ${playerName.toUpperCase()}!\nScore: ${state.score}`,
+      '🏆 Tingnan ang Panalo / See Victory!'
+    );
+    state.messageCallback = () => { showWinScreen(); };
+  } else {
+    showMessage(
+      '🎉 Floor Complete! / Kumpleto!',
+      `Floor ${state.level} cleared!\nBonus: +${bonus} coins!\nScore: ${state.score}\n\n${rem} floor${rem>1?'s':''} remaining!\n${rem} na floor na lang!`,
+      `Susunod / Next Floor →`
+    );
+    state.messageCallback = () => { setupLevel(state.level+1); };
+  }
+}
+function gameOver(){
+  state.gameState='message';
+  let playerName = state.playerName || 'Farmer';
+  showMessage(
+    '💀 Game Over! / Tapos na!',
+    `Nahuli ka ng mga kalaban sa Floor ${state.level}!\nThe enemies got you on Floor ${state.level}!\n\n🏆 Score: ${state.score}\n🧺 Types: ${Object.keys(state.collection).length}\n\nSubukan muli sa Floor ${state.level}, ${playerName}!\nTry again at Floor ${state.level}!`,
+    '🔄 Try Again / Subukan Muli'
+  );
+  state.messageCallback=()=>{
+    state.health=state.maxHealth;
+    state.player.protection=0;
+    setupLevel(state.level); // Restart at same level
+  };
+}
+
+// ============ PARTICLES ============
+function spawnParticles(tx,ty,color,count){for(let i=0;i<count;i++)state.particles.push({x:tx*TILE+TILE/2,y:ty*TILE+TILE/2,vx:(Math.random()-0.5)*4,vy:(Math.random()-0.5)*4-2,life:30+Math.floor(Math.random()*20),maxLife:50,color,size:3+Math.random()*4});}
+function updateParticles(){for(let i=state.particles.length-1;i>=0;i--){let p=state.particles[i];p.x+=p.vx;p.y+=p.vy;p.vy+=0.1;p.life--;if(p.life<=0)state.particles.splice(i,1);}}
+
+// ============ RENDER ============
+let frameCount=0;
+function render(){
+  frameCount++;
+  const levelBg={1:'#1a0a2e',2:'#0a1e0e',3:'#1a1a3e',4:'#050510',5:'#1a0a0a'};
+  ctx.fillStyle=levelBg[state.level]||'#1a0a2e';ctx.fillRect(0,0,canvas.width,canvas.height);
+  let sx=Math.floor(state.camera.x),sy=Math.floor(state.camera.y);
+  let ox=-(state.camera.x-sx)*TILE,oy=-(state.camera.y-sy)*TILE;
+  const wc={1:{r:60,g:40,b:100,a:'#6c4ab6'},2:{r:30,g:70,b:40,a:'#27ae60'},3:{r:50,g:30,b:90,a:'#8e44ad'},4:{r:20,g:20,b:60,a:'#3498db'},5:{r:90,g:30,b:20,a:'#e74c3c'}}[state.level]||{r:60,g:40,b:100,a:'#6c4ab6'};
+  for(let vy=0;vy<=VIEWPORT_TILES_Y;vy++)for(let vx=0;vx<=VIEWPORT_TILES_X;vx++){
+    let mx=sx+vx,my=sy+vy,px=vx*TILE+ox,py=vy*TILE+oy;
+    if(my>=0&&my<state.map.length&&mx>=0&&mx<state.map[0].length){
+      if(state.discovered[my]&&state.discovered[my][mx]){
+        if(state.map[my][mx]===1){
+          let d=Math.sqrt((mx-state.player.x)**2+(my-state.player.y)**2);let br=Math.max(0.3,1-d*0.04);
+          ctx.fillStyle=`rgb(${Math.floor(wc.r*br)},${Math.floor(wc.g*br)},${Math.floor(wc.b*br)})`;ctx.fillRect(px,py,TILE+1,TILE+1);
+          ctx.fillStyle=wc.a;ctx.globalAlpha=0.3*br;ctx.fillRect(px,py,TILE+1,3);ctx.globalAlpha=1;
+          if((mx+my)%9===0){ctx.fillStyle=state.level===5?`rgba(255,100,0,${0.4*br})`:`rgba(39,174,96,${0.3*br})`;ctx.fillRect(px+4,py+TILE-8,3,8);ctx.fillRect(px+2,py+TILE-10,7,3);}
+        }else{
+          let d=Math.sqrt((mx-state.player.x)**2+(my-state.player.y)**2);let br=Math.max(0.5,1-d*0.04);
+          let ft={1:{r:30,g:45,b:35},2:{r:25,g:45,b:25},3:{r:35,g:30,b:50},4:{r:15,g:20,b:40},5:{r:45,g:25,b:20}}[state.level]||{r:30,g:45,b:35};
+          ctx.fillStyle=`rgb(${Math.floor(ft.r*br)},${Math.floor(ft.g*br)},${Math.floor(ft.b*br)})`;ctx.fillRect(px,py,TILE+1,TILE+1);
+          if((mx+my)%7===0){ctx.fillStyle=`rgba(46,204,113,${0.1*br})`;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,4,0,Math.PI*2);ctx.fill();}
+        }
+      }else{ctx.fillStyle='#050210';ctx.fillRect(px,py,TILE+1,TILE+1);}
+    }
+  }
+  // Fireflies
+  for(let f of state.fireflies){
+    let fx=f.x-state.camera.x*TILE,fy=f.y-state.camera.y*TILE;
+    if(fx<-20||fx>canvas.width+20||fy<-20||fy>canvas.height+20)continue;
+    f.x+=f.vx+Math.sin(frameCount*0.02+f.phase)*0.2;f.y+=f.vy+Math.cos(frameCount*0.02+f.phase)*0.2;
+    if(f.x<0)f.x=state.map[0].length*TILE;if(f.x>state.map[0].length*TILE)f.x=0;
+    if(f.y<0)f.y=state.map.length*TILE;if(f.y>state.map.length*TILE)f.y=0;
+    let alpha=0.3+Math.abs(Math.sin(frameCount*0.05+f.phase))*0.7;
+    let fc=state.level===5?'rgba(255,150,50,':'rgba(200,255,100,';
+    ctx.fillStyle=fc+alpha*0.3+')';ctx.beginPath();ctx.arc(fx,fy,f.size*3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=fc+alpha+')';ctx.beginPath();ctx.arc(fx,fy,f.size,0,Math.PI*2);ctx.fill();
+  }
+  // Collectibles
+  for(let c of state.collectibles){
+    if(c.collected)continue;if(!state.discovered[c.y]||!state.discovered[c.y][c.x])continue;
+    let px=(c.x-state.camera.x)*TILE,py=(c.y-state.camera.y)*TILE;
+    c.bobTimer+=0.05;let bob=Math.sin(c.bobTimer)*3;
+    if(c.produce.rarity==='rare'||c.produce.rarity==='legendary'||c.produce.isCoin){let ga=0.25+Math.sin(frameCount*0.05)*0.15;ctx.fillStyle=`rgba(255,215,0,${ga})`;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2+bob,TILE/2+4,0,Math.PI*2);ctx.fill();}
+    ctx.fillStyle='rgba(0,0,0,0.2)';ctx.beginPath();ctx.ellipse(px+TILE/2,py+TILE-4,10,4,0,0,Math.PI*2);ctx.fill();
+    ctx.font='22px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(c.produce.emoji,px+TILE/2,py+TILE/2+bob);
+  }
+  // Exit portal
+  if(state.exitPortal){let p=state.exitPortal;if(state.discovered[p.y]&&state.discovered[p.y][p.x]){let px=(p.x-state.camera.x)*TILE,py=(p.y-state.camera.y)*TILE;p.animTimer+=0.05;if(p.active){let glow=0.4+Math.sin(p.animTimer*2)*0.2;ctx.fillStyle=`rgba(155,89,182,${glow})`;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2+6,0,Math.PI*2);ctx.fill();ctx.fillStyle=`rgba(142,68,173,${glow+0.2})`;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2,0,Math.PI*2);ctx.fill();ctx.font='24px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🌀',px+TILE/2,py+TILE/2+Math.sin(p.animTimer*3)*2);}else{ctx.fillStyle='rgba(80,50,120,0.4)';ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2-2,0,Math.PI*2);ctx.fill();ctx.font='18px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.globalAlpha=0.5;ctx.fillText('🔒',px+TILE/2,py+TILE/2);ctx.globalAlpha=1;}}}
+  // Enemies
+  for(let e of state.enemies){
+    if(!state.discovered[e.y]||!state.discovered[e.y][e.x])continue;
+    let px=(e.x-state.camera.x)*TILE,py=(e.y-state.camera.y)*TILE;let wobble=Math.sin(frameCount*0.1+e.startX)*2;
+    if(e.chasing){ctx.fillStyle='rgba(231,76,60,0.35)';ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2+5,0,Math.PI*2);ctx.fill();ctx.font='bold 10px sans-serif';ctx.fillStyle='#ff0';ctx.textAlign='center';ctx.fillText('!',px+TILE/2,py-2+wobble);}
+    else{ctx.fillStyle='rgba(231,76,60,0.15)';ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2+2,0,Math.PI*2);ctx.fill();}
+    ctx.font='20px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(e.emoji,px+TILE/2,py+TILE/2+wobble);
+  }
+  // Player
+  {let px=(state.player.x-state.camera.x)*TILE,py=(state.player.y-state.camera.y)*TILE;
+  ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();ctx.ellipse(px+TILE/2,py+TILE-2,12,5,0,0,Math.PI*2);ctx.fill();
+  if(state.player.invincible>0&&Math.floor(frameCount/3)%2===0)ctx.globalAlpha=0.5;
+  let bounce=state.player.moving?Math.sin(state.player.animFrame*Math.PI/2)*3:0;
+  
+  // Player name tag
+  ctx.globalAlpha=1;
+  ctx.fillStyle='#fff';
+  ctx.font='bold 9px sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText(state.playerName||'Farmer',px+TILE/2,py-2-bounce);
+  
+  if(state.player.invincible>0&&Math.floor(frameCount/3)%2===0)ctx.globalAlpha=0.5;
+  ctx.fillStyle='#3498db';ctx.beginPath();ctx.roundRect(px+9,py+13-bounce,18,17,5);ctx.fill();
+  ctx.fillStyle='#fdd9b5';ctx.beginPath();ctx.arc(px+TILE/2,py+9-bounce,8,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#d4a017';ctx.fillRect(px+5,py+1-bounce,26,4);ctx.fillRect(px+11,py-3-bounce,14,5);
+  ctx.fillStyle='#2c3e50';let eox=0,eoy=0;
+  if(state.player.dir===1)eox=2;if(state.player.dir===3)eox=-2;if(state.player.dir===0)eoy=-1;if(state.player.dir===2)eoy=1;
+  ctx.beginPath();ctx.arc(px+16+eox,py+8-bounce+eoy,1.5,0,Math.PI*2);ctx.arc(px+22+eox,py+8-bounce+eoy,1.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#8B4513';ctx.fillRect(px+12,py+17-bounce,13,9);ctx.fillStyle='#A0522D';ctx.fillRect(px+13,py+18-bounce,11,7);
+  let lc=Object.values(state.collection).pop();if(lc){ctx.font='9px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lc.produce.emoji,px+18,py+22-bounce);}
+  
+  // Draw protection shield if active
+  if(state.player.protection>0){
+    let shieldAlpha=0.4+Math.sin(frameCount*0.1)*0.2;
+    let shieldSize=18+Math.sin(frameCount*0.05)*2;
+    
+    // Outer glow
+    ctx.globalAlpha=shieldAlpha*0.3;
+    ctx.fillStyle='#00bcd4';
+    ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2-bounce,shieldSize+4,0,Math.PI*2);ctx.fill();
+    
+    // Main shield
+    ctx.globalAlpha=shieldAlpha;
+    ctx.strokeStyle='#4dd0e1';
+    ctx.lineWidth=3;
+    ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2-bounce,shieldSize,0,Math.PI*2);ctx.stroke();
+    
+    // Inner shield
+    ctx.globalAlpha=shieldAlpha*0.6;
+    ctx.fillStyle='#4dd0e1';
+    ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2-bounce,shieldSize-2,0,Math.PI*2);ctx.fill();
+    
+    // Shield emoji
+    ctx.globalAlpha=1;
+    ctx.font='12px serif';
+    ctx.fillText('🛡️',px+TILE/2,py-5-bounce);
+  }
+  
+  // Secret god mode visual effect
+  if(state.secretCheats.godMode){
+    let godGlow=0.3+Math.sin(frameCount*0.08)*0.15;
+    ctx.globalAlpha=godGlow;
+    ctx.fillStyle='#ffd700';
+    ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2-bounce,22,0,Math.PI*2);ctx.fill();
+    ctx.globalAlpha=godGlow*0.8;
+    ctx.strokeStyle='#ffa500';
+    ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2-bounce,20,0,Math.PI*2);ctx.stroke();
+  }
+  
+  ctx.globalAlpha=1;}
+  // Player 2 (in Multiplayer Co-op Mode)
+  if(state.multiplayer && state.player2){
+    let px2=(state.player2.x-state.camera.x)*TILE,py2=(state.player2.y-state.camera.y)*TILE;
+    ctx.fillStyle='rgba(0,0,0,0.3)';ctx.beginPath();ctx.ellipse(px2+TILE/2,py2+TILE-2,12,5,0,0,Math.PI*2);ctx.fill();
+    if(state.player2.invincible>0&&Math.floor(frameCount/3)%2===0)ctx.globalAlpha=0.5;
+    let bounce2=state.player2.moving?Math.sin(state.player2.animFrame*Math.PI/2)*3:0;
+    
+    // Player 2 name tag
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#ff80df';
+    ctx.font='bold 9px sans-serif';
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillText('P2 Partner',px2+TILE/2,py2-2-bounce2);
+    
+    if(state.player2.invincible>0&&Math.floor(frameCount/3)%2===0)ctx.globalAlpha=0.5;
+    // Pink/Purple Farmer clothing for P2
+    ctx.fillStyle='#e84393';ctx.beginPath();ctx.roundRect(px2+9,py2+13-bounce2,18,17,5);ctx.fill();
+    ctx.fillStyle='#fdd9b5';ctx.beginPath();ctx.arc(px2+TILE/2,py2+9-bounce2,8,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#6c5ce7';ctx.fillRect(px2+5,py2+1-bounce2,26,4);ctx.fillRect(px2+11,py2-3-bounce2,14,5);
+    ctx.fillStyle='#2c3e50';let eox2=0,eoy2=0;
+    if(state.player2.dir===1)eox2=2;if(state.player2.dir===3)eox2=-2;if(state.player2.dir===0)eoy2=-1;if(state.player2.dir===2)eoy2=1;
+    ctx.beginPath();ctx.arc(px2+16+eox2,py2+8-bounce2+eoy2,1.5,0,Math.PI*2);ctx.arc(px2+22+eox2,py2+8-bounce2+eoy2,1.5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#8B4513';ctx.fillRect(px2+12,py2+17-bounce2,13,9);ctx.fillStyle='#A0522D';ctx.fillRect(px2+13,py2+18-bounce2,11,7);
+    let lc2=Object.values(state.collection).pop();if(lc2){ctx.font='9px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(lc2.produce.emoji,px2+18,py2+22-bounce2);}
+    ctx.globalAlpha=1;
+
+    // Draw protection shield if active for P2
+    if(state.player.protection>0 || state.secretCheats.godMode){
+      let shieldAlpha=0.4+Math.sin(frameCount*0.1)*0.2;
+      let shieldSize=18+Math.sin(frameCount*0.05)*2;
+      ctx.globalAlpha=shieldAlpha*0.3;
+      ctx.fillStyle='#e84393';
+      ctx.beginPath();ctx.arc(px2+TILE/2,py2+TILE/2-bounce2,shieldSize+4,0,Math.PI*2);ctx.fill();
+      ctx.globalAlpha=shieldAlpha;
+      ctx.strokeStyle='#fd79a8';
+      ctx.lineWidth=3;
+      ctx.beginPath();ctx.arc(px2+TILE/2,py2+TILE/2-bounce2,shieldSize,0,Math.PI*2);ctx.stroke();
+      ctx.globalAlpha=1;
+    }
+  }
+  // Particles
+  for(let p of state.particles){let ppx=p.x-state.camera.x*TILE,ppy=p.y-state.camera.y*TILE;ctx.fillStyle=p.color;ctx.globalAlpha=p.life/p.maxLife;ctx.beginPath();ctx.arc(ppx,ppy,p.size*(p.life/p.maxLife),0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+  let vS=0.3+state.level*0.05;let g=ctx.createRadialGradient(canvas.width/2,canvas.height/2,canvas.width*0.25,canvas.width/2,canvas.height/2,canvas.width*0.65);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${vS})`);ctx.fillStyle=g;ctx.fillRect(0,0,canvas.width,canvas.height);
+  renderMinimap();
+}
+
+function renderMinimap(){
+  let w=state.map[0].length,h=state.map.length,s=Math.min(120/w,120/h);
+  mmCtx.fillStyle='#050210';mmCtx.fillRect(0,0,120,120);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(!state.discovered[y][x])continue;mmCtx.fillStyle=state.map[y][x]===1?'#3d2070':'#1a3d20';mmCtx.fillRect(x*s,y*s,s+0.5,s+0.5);}
+  for(let c of state.collectibles){if(c.collected||!state.discovered[c.y][c.x])continue;mmCtx.fillStyle=c.produce.color;mmCtx.fillRect(c.x*s,c.y*s,Math.max(s*1.5,2),Math.max(s*1.5,2));}
+  if(state.exitPortal&&state.discovered[state.exitPortal.y]&&state.discovered[state.exitPortal.y][state.exitPortal.x]){mmCtx.fillStyle=state.exitPortal.active?'#9b59b6':'#555';let ss=Math.max(s*2,3);mmCtx.fillRect(state.exitPortal.x*s-ss/4,state.exitPortal.y*s-ss/4,ss,ss);}
+  for(let e of state.enemies){
+    // Secret cheat reveals all enemies
+    if(state.secretCheats.revealAll||state.discovered[e.y][e.x]){
+      mmCtx.fillStyle=e.chasing?'#ff0000':'#e74c3c';
+      mmCtx.fillRect(e.x*s,e.y*s,e.chasing?3:2,e.chasing?3:2);
+    }
+  }
+  mmCtx.fillStyle='#3498db';mmCtx.fillRect(state.player.x*s-1,state.player.y*s-1,3,3);
+  if(state.multiplayer && state.player2){
+    mmCtx.fillStyle='#e84393';mmCtx.fillRect(state.player2.x*s-1,state.player2.y*s-1,3,3);
+  }
+}
+
+// ============ UI ============
+function updateStatsUI(){document.getElementById('coins').textContent=state.coins;document.getElementById('health').textContent=state.health;document.getElementById('max-health').textContent=state.maxHealth;document.getElementById('score').textContent=state.score;document.getElementById('level-num').textContent=state.level;}
+
+function updateProtectionDisplay(){
+  const protectionEl = document.getElementById('protection-display');
+  const protectionTimeEl = document.getElementById('protection-time');
+  
+  if(state.player.protection > 0){
+    protectionEl.classList.add('active');
+    protectionTimeEl.textContent = state.player.protection>9999?'∞':Math.ceil(state.player.protection / 60);
+  } else {
+    protectionEl.classList.remove('active');
+  }
+}
+function updateCollectionUI(){let grid=document.getElementById('collectionGrid');grid.innerHTML='';let found=Object.keys(state.collection).length;document.getElementById('collection-count').textContent=found;document.getElementById('collection-total').textContent=PRODUCE.length;for(let key in state.collection){let item=state.collection[key];let slot=document.createElement('div');slot.className='collection-slot found';slot.innerHTML=`${item.produce.emoji}<span class="count">${item.count}</span>`;slot.title=`${item.produce.name} (${item.produce.rarity})`;grid.appendChild(slot);}let rem=PRODUCE.length-found;for(let i=0;i<Math.min(rem,12);i++){let slot=document.createElement('div');slot.className='collection-slot';slot.innerHTML='?';grid.appendChild(slot);}}
+function showMessage(title,body,btnText){document.getElementById('msg-title').textContent=title;document.getElementById('msg-body').textContent=body;document.getElementById('msg-btn').textContent=btnText;document.getElementById('message-overlay').style.display='block';state.gameState='message';}
+function closeMessage(){document.getElementById('message-overlay').style.display='none';state.gameState='playing';if(state.messageCallback){let cb=state.messageCallback;state.messageCallback=null;cb();}}
+
+// ============ GAME LOOP ============
+function gameLoop(){
+  if(state.gameStarted){
+    updatePlayer();
+    updateEnemies();
+    updateParticles();
+    updateProtectionDisplay();
+    render();
+    if(state.gameState==='playing')checkEnemies();
+  }
+  requestAnimationFrame(gameLoop);
+}
+if(!ctx.roundRect){CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){if(typeof r==='number')r=[r,r,r,r];this.moveTo(x+r[0],y);this.lineTo(x+w-r[1],y);this.quadraticCurveTo(x+w,y,x+w,y+r[1]);this.lineTo(x+w,y+h-r[2]);this.quadraticCurveTo(x+w,y+h,x+w-r[2],y+h);this.lineTo(x+r[3],y+h);this.quadraticCurveTo(x,y+h,x,y+h-r[3]);this.lineTo(x,y+r[0]);this.quadraticCurveTo(x,y,x+r[0],y);this.closePath();};}
+gameLoop();
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a231d07cfdd3256c',t:'MTc4NTM4Nzc4MA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
